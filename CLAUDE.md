@@ -12,14 +12,13 @@ Read this first when starting a new session.
 - Reference site analysed: `BLACKBOX_ROUND2_REFERENCE.md`. To re-read the original source, run `curl -sL https://blackbox-round2.vercel.app/ -o <scratchpad>/index.html` (one ~4,400-line HTML file).
 - Collaboration set up: Akash = framework (Claude Code), Aayush = games (Antigravity). `games/GEMINI.md` (the games contract) and `games/_shared/theme.css` are pushed to `main`. Aayush has been told to build from the latest `games/GEMINI.md`, one `game/<game-id>` branch and PR per game.
 - Decided: Next.js App Router on Vercel, Upstash Redis only, no auth library, and all the rules in "Game structure & scoring", "Teams & leaderboard" and "Security rules" below.
-- **Not built yet:** the Next.js app, the API, the lobby, the play flow and the admin page. No games have arrived yet.
+- **Step 1 done (2026-11-25):** Next.js 16.4 (App Router, TypeScript, ESLint, no Tailwind) scaffolded at the repo root; `app/layout.tsx` loads `games/_shared/theme.css` + Google Fonts via `<link>` (not `next/font`, so family names match the theme tokens). `@upstash/redis` and `server-only` installed. Next 16 has `cacheComponents` on and differs from older versions: check `node_modules/next/dist/docs/` before using an API (see `AGENTS.md`).
+- **Not built yet:** the API, the lobby, the play flow and the admin page. No games have arrived yet.
+
+**Decided 2026-11-25:** timer **45 minutes** per team; hints cost **15 / 25 / 35** (in order, 75 total; exposed to games as `ctx.hintCosts`, and `games/GEMINI.md` is updated; tell Aayush); violations share **one** count (2 = eliminated, warn after the 1st); the Next.js app is **TypeScript** (games stay plain JS).
 
 **Open questions (ask Akash before building the affected parts)**
-1. Total timer length per team (covering all 3 checkpoints).
-2. Hint cost: assumed **each** hint costs 25 points (all 3 = 75), so a Black Box solved after 2 hints nets 50. Not confirmed.
-3. Violations: assumed fullscreen exits and tab switches share **one** count (any 2 = eliminated, warn after the 1st). Not confirmed.
-4. JavaScript or TypeScript for the Next.js app (not discussed yet).
-5. What the lobby/finish screens say (event name/branding text), and what the admin page needs besides the leaderboard and "undo elimination" (e.g. reset a team, export results).
+1. What the lobby/finish screens say (event name/branding text), and what the admin page needs besides the leaderboard and "undo elimination" (e.g. reset a team, export results).
 
 **Next steps (planned order)**
 1. Scaffold the Next.js app at the repo root without touching `games/`. Load `games/_shared/theme.css` and the Google Fonts globally.
@@ -56,9 +55,9 @@ Remote: `origin` → https://github.com/Thsky-21/black-box.git, default branch `
 - **3 checkpoints.** Each checkpoint = **4 mini games + 1 Black Box game**, played in that order. In total: 12 mini games and 3 Black Box games.
 - **Wording on the site:** always say **"checkpoint"** (e.g. "Checkpoint 2 of 3 · Game 3 of 5"). Never use the word "round" in the UI.
 - **Points:** each mini game = **50**, each Black Box game = **100**. Maximum without hints = 12×50 + 3×100 = **900**.
-- **Black Box game** = a logic puzzle from electronics. Inside it, a team may **buy up to 3 hints, each costing 25 points**. Points are deducted on the server immediately, so buying hints also lowers the team's leaderboard position. Hint text is stored and served only by the server, revealed one at a time on purchase. A team that can't afford a hint can't buy it (score never goes below 0).
+- **Black Box game** = a logic puzzle from electronics. Inside it, a team may **buy up to 3 hints, in order, costing 15, 25 and 35 points** (a Black Box solved after 2 hints nets 60). Points are deducted on the server immediately, so buying hints also lowers the team's leaderboard position. Hint text is stored and served only by the server, revealed one at a time on purchase. A team that can't afford a hint can't buy it (score never goes below 0).
 - **Ranking:** total points (descending), then **whoever reached that score first** (earlier `lastScoreAt` wins). The server sets `lastScoreAt` every time a team's points change upward. Computing this on read for ~30 teams adds no meaningful Redis load.
-- **Timer:** each team starts on its own and has its **own timer that runs continuously through the whole game** (total duration still to be decided). The server stores the start time and enforces the deadline; the client timer only displays it.
+- **Timer:** each team starts on its own and has its **own timer that runs continuously through the whole game** (**45 minutes**). The server stores the start time and enforces the deadline; the client timer only displays it.
 - **Anti-cheat:** exiting fullscreen **or** switching tab/window counts as a violation. **2 violations = eliminated** (warn on the first). Only an admin can undo an elimination from the admin page. Violation counts and elimination live on the server.
 - **Volunteer step:** teams click "Got the piece — Continue" themselves (no PIN).
 
@@ -90,7 +89,13 @@ Event reliability requirements: deploy and rehearse with several devices the day
 
 ## Commands
 
-Until the Next.js app is scaffolded, games are tested on their own with a static server (they are plain ES modules, which need a server). Run it from the repo root:
+```bash
+npm run dev      # framework dev server, http://localhost:3000
+npm run build    # production build (also type-checks)
+npm run lint
+```
+
+Games are also tested on their own with a static server (they are plain ES modules, which need a server). Run it from the repo root:
 
 ```bash
 python -m http.server 8000      # or: npx serve .

@@ -9,7 +9,7 @@ These are the rules for building the **games** of the BlackBox puzzle event site
 - **Project:** a timed puzzle event website for a tech fest, modelled on https://blackbox-round2.vercel.app/. Each team has its own timer running through the whole game. After a game is solved, a volunteer hands the team a physical puzzle piece before the next game starts.
 - **Structure: 3 checkpoints × (4 mini games + 1 Black Box game) = 15 games** (12 mini games, 3 Black Box games). On screen it is always called a **"checkpoint"**, never a "round".
   - **Mini game:** a self-contained puzzle worth **50 points**.
-  - **Black Box game:** the last game of each checkpoint, a **logic puzzle from electronics**, worth **100 points**. It offers **3 hints**; each hint costs the team **25 points** (see `ctx.buyHint` in §4).
+  - **Black Box game:** the last game of each checkpoint, a **logic puzzle from electronics**, worth **100 points**. It offers **3 hints**, bought in order, costing **15, 25 and 35 points** (75 for all three; see `ctx.buyHint` and `ctx.hintCosts` in §4).
 - **Aayush (you, using Antigravity):** designs and builds **all the games**, inside `games/` only.
 - **Akash (using Claude Code):** builds the overall framework (lobby, timer, header, progress, page flow, volunteer overlay, saving progress, anti-cheat, answer checking, deployment) and integrates the games.
 
@@ -120,7 +120,8 @@ export function mount(root, ctx) {
 |---|---|
 | `ctx.complete()` | Call **once** when the whole game is solved. The framework then shows the volunteer overlay and moves on. Do not show your own "you won, continue" screen. A short success message/animation before calling it is fine (keep it under ~1.5s). |
 | `ctx.checkAnswer(key, value)` | Returns `Promise<boolean>`. `key` must be listed in `meta.answerKeys`. The answer for each key lives in your `answers.js`. The real site sends it to the **server**, which replies only correct/wrong and may refuse for a few seconds after many wrong tries (it then resolves `false`). Always `await` it; never compare answers yourself in `index.js`. Disable the submit button while waiting. |
-| `ctx.buyHint()` | **Black Box games only.** Returns `Promise<{ ok: boolean, hint?: string, index?: number, reason?: 'no-points' \| 'no-hints-left' }>`. Buys the next hint (1, 2, then 3) for 25 points; the server deducts the points and returns that hint's text. Always ask the player to confirm first with your own in-game confirm box (not `confirm()`), e.g. "Spend 25 points for hint 2?". Save bought hint texts with `ctx.progress.set` so they show again after a refresh. |
+| `ctx.buyHint()` | **Black Box games only.** Returns `Promise<{ ok: boolean, hint?: string, index?: number, cost?: number, reason?: 'no-points' \| 'no-hints-left' }>`. Buys the next hint (1, 2, then 3); the server deducts that hint's cost and returns its text. Always ask the player to confirm first with your own in-game confirm box (not `confirm()`), showing the price from `ctx.hintCosts`, e.g. "Spend 25 points for hint 2?". Save bought hint texts with `ctx.progress.set` so they show again after a refresh. |
+| `ctx.hintCosts` | **Black Box games only.** Read-only array of hint prices in order, currently `[15, 25, 35]`. Use `ctx.hintCosts[n - 1]` for the price of hint `n`; never hard-code the numbers. |
 | `ctx.progress.get()` / `ctx.progress.set(obj)` | Save and restore partial progress (e.g. which riddles are solved, current level) so a refresh does not reset the game. `obj` must be plain JSON. Call `set` after every meaningful step. |
 | `ctx.signal` | An `AbortSignal`. Pass `{ signal: ctx.signal }` to every `addEventListener`. |
 
@@ -229,8 +230,10 @@ Then open `http://localhost:8000/games/<game-id>/preview.html`.
     }
     const ctrl = new AbortController();
     let hintsBought = 0;
+    const HINT_COSTS = [15, 25, 35];
     const ctx = {
       signal: ctrl.signal,
+      hintCosts: HINT_COSTS,
       complete: () => { console.log('✅ COMPLETE'); alert('Game complete — ctx.complete() called'); },
       checkAnswer: async (key, value) => {
         if (!meta.answerKeys?.includes(key)) console.warn(`Key "${key}" is missing from meta.answerKeys`);
@@ -241,8 +244,9 @@ Then open `http://localhost:8000/games/<game-id>/preview.html`.
         if (meta.kind !== 'blackbox') return { ok: false, reason: 'no-hints-left' };
         if (hintsBought >= HINTS.length) return { ok: false, reason: 'no-hints-left' };
         hintsBought++;
-        console.log(`💡 Hint ${hintsBought} bought (−25 points)`);
-        return { ok: true, index: hintsBought, hint: HINTS[hintsBought - 1] };
+        const cost = HINT_COSTS[hintsBought - 1];
+        console.log(`💡 Hint ${hintsBought} bought (−${cost} points)`);
+        return { ok: true, index: hintsBought, cost, hint: HINTS[hintsBought - 1] };
       },
       progress: {
         get: () => JSON.parse(sessionStorage.getItem(KEY) || '{}'),

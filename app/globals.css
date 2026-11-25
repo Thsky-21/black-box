@@ -1,0 +1,30 @@
+/* Framework-level base styles. Tokens come from games/_shared/theme.css — never redefine them here. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  user-select: none;
+  overflow-x: hidden;
+}
+
+a { color: var(--purple-light); }
+
+main.bb-main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 20px 60px;
+}
+
+@media (max-width: 680px) {
+  main.bb-main { padding: 28px 16px 48px; }
+}
