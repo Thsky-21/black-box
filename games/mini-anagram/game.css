@@ -1,0 +1,114 @@
+/* Anagram Overload (mini). Everything scoped under .game-mini-anagram. */
+
+.game-mini-anagram { position: relative; width: 100%; }
+/* the framework sets border-box globally; repeat it here so preview.html matches */
+.game-mini-anagram, .game-mini-anagram *, .game-mini-anagram *::before, .game-mini-anagram *::after { box-sizing: border-box; }
+
+.game-mini-anagram .ag-stats { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; margin-bottom: 22px; }
+.game-mini-anagram .bb-pip.is-active { border-color: var(--purple); color: var(--purple-light); box-shadow: 0 0 0 3px rgba(var(--purple-rgb), .15); }
+
+/* ── the anagram box: teal .06 fill, 2px teal .25 border, glow blob, radius 20 ── */
+.game-mini-anagram .ag-box-wrap { position: relative; margin: 0 auto 10px; }
+.game-mini-anagram .ag-box-wrap .bb-flash { border-radius: 20px; }
+.game-mini-anagram .ag-box {
+  position: relative; overflow: hidden; padding: 22px 24px 20px;
+  background: rgba(var(--teal-rgb), .06); border: 2px solid rgba(var(--teal-rgb), .25); border-radius: 20px;
+  transition: border-color .3s, box-shadow .3s;
+}
+.game-mini-anagram .ag-box__glow {
+  position: absolute; top: -90px; right: -90px; width: 240px; height: 240px; pointer-events: none;
+  background: radial-gradient(circle, rgba(var(--teal-rgb), .22), transparent 70%);
+}
+.game-mini-anagram .ag-box.is-solved { border-color: rgba(var(--green-rgb), .6); box-shadow: 0 0 35px rgba(var(--green-rgb), .35); }
+.game-mini-anagram .ag-box.is-locked { opacity: .55; }
+
+.game-mini-anagram .ag-box__head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.game-mini-anagram .ag-tag {
+  padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  background: rgba(var(--teal-rgb), .12); border: 1px solid rgba(var(--teal-rgb), .35); color: var(--teal);
+}
+
+/* ── tiles (big spaced scrambled letters) ── */
+.game-mini-anagram .ag-tiles { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 58px; margin-bottom: 20px; }
+.game-mini-anagram .ag-tile {
+  width: 52px; height: 58px; border-radius: 12px; cursor: pointer;
+  font-size: 28px; font-weight: 600; color: var(--purple-light);
+  background: rgba(var(--purple-rgb), .14); border: 1.5px solid rgba(var(--purple-rgb), .38);
+  transition: background .2s, border-color .2s, box-shadow .2s, opacity .2s, transform .15s;
+  animation: mini-anagram-deal .45s var(--ease-spring) var(--d, 0ms) backwards;
+}
+.game-mini-anagram .ag-tile:hover:not(:disabled) { background: rgba(var(--purple-rgb), .3); border-color: var(--purple-light); box-shadow: 0 0 0 3px rgba(var(--purple-rgb), .2); transform: translateY(-2px); }
+.game-mini-anagram .ag-tile:active:not(:disabled) { transform: scale(.94); }
+.game-mini-anagram .ag-tile:disabled { cursor: default; }
+.game-mini-anagram .ag-tile.is-used { opacity: .2; }
+
+/* ── answer strip ── */
+.game-mini-anagram .ag-strip {
+  position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px;
+  min-height: 62px; padding: 8px 10px; border-radius: 12px;
+  background: rgba(10, 10, 15, .65); border: 1.5px dashed rgba(var(--teal-rgb), .3);
+}
+.game-mini-anagram .ag-strip.is-wrong { border-color: var(--red); border-style: solid; box-shadow: 0 0 0 3px rgba(var(--red-rgb), .18); animation: bb-shake .35s; }
+.game-mini-anagram .ag-strip__empty { color: var(--muted); font-size: 13px; }
+.game-mini-anagram .ag-strip__done { font-family: var(--mono); font-size: 18px; font-weight: 600; letter-spacing: 4px; color: var(--green); }
+.game-mini-anagram .ag-slot {
+  width: 40px; height: 46px; border-radius: 10px; cursor: pointer;
+  font-size: 22px; font-weight: 600; color: var(--teal);
+  background: rgba(var(--teal-rgb), .1); border: 1.5px solid rgba(var(--teal-rgb), .45);
+  transition: border-color .2s, box-shadow .2s;
+}
+.game-mini-anagram .ag-slot:hover:not(:disabled) { border-color: var(--red); box-shadow: 0 0 0 2px rgba(var(--red-rgb), .2); }
+.game-mini-anagram .ag-slot:disabled { cursor: default; }
+.game-mini-anagram .ag-slot.is-new { animation: bb-slot-reveal .35s var(--ease-spring); }
+.game-mini-anagram .ag-slot.is-solved {
+  color: var(--green); border-color: var(--green); background: rgba(var(--green-rgb), .12);
+  box-shadow: 0 0 12px rgba(var(--green-rgb), .35);
+  animation: bb-slot-reveal .45s var(--ease-spring) var(--d, 0ms) both;
+}
+
+/* ── delayed help ── */
+.game-mini-anagram .ag-help { position: relative; display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.game-mini-anagram .ag-help__hint,
+.game-mini-anagram .ag-help__first {
+  display: none; align-items: center; gap: 12px; padding: 9px 14px; border-radius: 8px; font-size: 13.5px; line-height: 1.5;
+  background: rgba(var(--teal-rgb), .10); border: 1px solid rgba(var(--teal-rgb), .30); color: var(--text);
+  animation: bb-modal-scale .3s var(--ease-spring);
+}
+.game-mini-anagram .ag-help__hint.is-show,
+.game-mini-anagram .ag-help__first.is-show { display: flex; }
+.game-mini-anagram .ag-help__lbl { flex: none; font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--teal); }
+.game-mini-anagram .ag-help__letter { font-size: 20px; font-weight: 700; color: var(--teal); text-shadow: 0 0 12px rgba(var(--teal-rgb), .5); }
+
+.game-mini-anagram .ag-whisper { margin: 6px auto 16px; min-height: 12px; }
+
+/* ── actions ── */
+.game-mini-anagram .ag-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.game-mini-anagram .ag-actions .bb-btn--ghost { padding: 13px 22px; }
+
+/* ── solved words ── */
+.game-mini-anagram .ag-done { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+.game-mini-anagram .ag-done__chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; letter-spacing: 1.5px;
+  background: rgba(var(--green-rgb), .10); border: 1px solid rgba(var(--green-rgb), .30); color: var(--green);
+}
+.game-mini-anagram .ag-done__n { color: var(--muted); }
+
+/* ── animations ── */
+@keyframes mini-anagram-deal {
+  from { opacity: 0; transform: scale(.55) translateY(40px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ── responsive ── */
+@media (max-width: 680px) {
+  .game-mini-anagram .ag-box { padding: 18px 14px 16px; }
+  .game-mini-anagram .ag-tiles { gap: 7px; }
+  .game-mini-anagram .ag-tile { width: 40px; height: 46px; font-size: 22px; }
+  .game-mini-anagram .ag-slot { width: 32px; height: 40px; font-size: 18px; }
+}
+@media (max-width: 420px) {
+  .game-mini-anagram .ag-tile { width: 34px; height: 40px; font-size: 19px; border-radius: 9px; }
+  .game-mini-anagram .ag-slot { width: 26px; height: 34px; font-size: 15px; gap: 5px; }
+  .game-mini-anagram .ag-actions .bb-btn { flex: 1 1 100%; }
+}

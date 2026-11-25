@@ -17,7 +17,8 @@ import "@/games/04-micro-picross/game.css";
 import "@/games/mini-circuit-match/game.css";
 import "@/games/mini-led-echo/game.css";
 import "@/games/mini-morse-riddles/game.css";
-import "@/games/mini-signal-decode/game.css";
+import "@/games/mini-logic-gates/game.css";
+import "@/games/mini-anagram/game.css";
 import "@/games/mini-dead-terminal/game.css";
 
 export type GameMeta = {
@@ -57,7 +58,8 @@ const LOADERS: Record<string, () => Promise<unknown>> = {
   "mini-circuit-match": () => import("@/games/mini-circuit-match/index.js"),
   "mini-led-echo": () => import("@/games/mini-led-echo/index.js"),
   "mini-morse-riddles": () => import("@/games/mini-morse-riddles/index.js"),
-  "mini-signal-decode": () => import("@/games/mini-signal-decode/index.js"),
+  "mini-logic-gates": () => import("@/games/mini-logic-gates/index.js"),
+  "mini-anagram": () => import("@/games/mini-anagram/index.js"),
   "mini-dead-terminal": () => import("@/games/mini-dead-terminal/index.js"),
 };
 

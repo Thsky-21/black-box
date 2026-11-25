@@ -13,7 +13,8 @@ import * as microPicross from "./answers/04-micro-picross";
 import * as miniCircuitMatch from "./answers/mini-circuit-match";
 import * as miniLedEcho from "./answers/mini-led-echo";
 import * as miniMorseRiddles from "./answers/mini-morse-riddles";
-import * as miniSignalDecode from "./answers/mini-signal-decode";
+import * as miniLogicGates from "./answers/mini-logic-gates";
+import * as miniAnagram from "./answers/mini-anagram";
 import * as miniDeadTerminal from "./answers/mini-dead-terminal";
 
 // Server-only answers and hints for every game id used in lib/registry.ts.
@@ -35,7 +36,8 @@ const GAMES: Record<string, ServerGame> = {
   "mini-circuit-match": { answers: miniCircuitMatch.ANSWERS },
   "mini-led-echo": { answers: miniLedEcho.ANSWERS },
   "mini-morse-riddles": { answers: miniMorseRiddles.ANSWERS },
-  "mini-signal-decode": { answers: miniSignalDecode.ANSWERS },
+  "mini-logic-gates": { answers: miniLogicGates.ANSWERS },
+  "mini-anagram": { answers: miniAnagram.ANSWERS },
   "mini-dead-terminal": { answers: miniDeadTerminal.ANSWERS },
 };
 
