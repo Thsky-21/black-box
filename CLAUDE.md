@@ -13,21 +13,23 @@ Read this first when starting a new session.
 - Collaboration set up: Akash = framework (Claude Code), Aayush = games (Antigravity). `games/GEMINI.md` (the games contract) and `games/_shared/theme.css` are pushed to `main`. Aayush has been told to build from the latest `games/GEMINI.md`, one `game/<game-id>` branch and PR per game.
 - Decided: Next.js App Router on Vercel, Upstash Redis only, no auth library, and all the rules in "Game structure & scoring", "Teams & leaderboard" and "Security rules" below.
 - **Step 1 done (2026-11-25):** Next.js 16.4 (App Router, TypeScript, ESLint, no Tailwind) scaffolded at the repo root; `app/layout.tsx` loads `games/_shared/theme.css` + Google Fonts via `<link>` (not `next/font`, so family names match the theme tokens). `@upstash/redis` and `server-only` installed. Next 16 has `cacheComponents` on and differs from older versions: check `node_modules/next/dist/docs/` before using an API (see `AGENTS.md`).
-- **Not built yet:** the API, the lobby, the play flow and the admin page. No games have arrived yet.
+- **Step 3 done (2026-11-25): the API.** Logic is in `server/` (all `import 'server-only'`): `store.ts` (Upstash wrapper, plus an in-memory store used automatically in dev when no Redis env vars are set), `teams.ts` (all game rules, Redis key layout documented at the top), `judge.ts`, `games.ts` + `server/answers/<id>.ts` (answers/hints), `auth.ts` (team cookie `bb_team`, admin cookie `bb_admin` = HMAC of `ADMIN_KEY`), `http.ts` (`route()` wrapper → `{ error: code }` replies). Public constants in `lib/config.ts` (incl. `EVENT` branding text) and `lib/registry.ts` (slot order; currently placeholder ids `demo-mini` ×4 + `demo-blackbox` per checkpoint; demo answers `BLACKBOX` / `NAND`). An end-to-end test (56 checks) passed against the dev server.
+  - Player routes: `POST /api/team {name}` (register, sets cookie; GET = state), `POST /api/team/rejoin {name, code}`, `GET /api/state`, `POST /api/start`, `POST /api/answer {slot,key,value}` → `{correct, completed?, cooldownMs?}`, `POST /api/hint {slot}`, `POST /api/violation {kind:"fullscreen"|"blur"}` (2.5s debounce), `POST /api/continue {slot}` (volunteer step; the next game is locked until it is called).
+  - State `phase`: `ready` → `playing` ⇄ `volunteer` → `finished`, or `timeup` / `eliminated`. Slots are 0–14; the playable slot is `completed` (only when `acked === completed`).
+  - Admin routes (cookie): `POST /api/admin/login {password}`, `/logout`, `GET /api/admin/overview` (ranked teams + activity log + registration flag, one call per poll), `GET /api/admin/export` (CSV), `POST /api/admin/action {action, teamId, ...}` with `reinstate`, `addTime {minutes}`, `adjustScore {delta}`, `skipGame` (0 points, for a broken game/device), `rejoinCode` (6 digits, 10 min, moves a team to another laptop), `resetTeam`, `deleteTeam`, `setRegistration {open}`.
+  - Brute force: text/exact 5 wrong in a row → 30s cooldown; circle 8 → 15s; pairs none.
+- **Not built yet:** the lobby, the play flow (client `ctx`, header, overlays, anti-cheat) and the `/admin` page. No games have arrived yet.
 
 **Decided 2026-11-25:** timer **45 minutes** per team; hints cost **15 / 25 / 35** (in order, 75 total; exposed to games as `ctx.hintCosts`, and `games/GEMINI.md` is updated; tell Aayush); violations share **one** count (2 = eliminated, warn after the 1st); the Next.js app is **TypeScript** (games stay plain JS).
-
-**Open questions (ask Akash before building the affected parts)**
-1. What the lobby/finish screens say (event name/branding text), and what the admin page needs besides the leaderboard and "undo elimination" (e.g. reset a team, export results).
+- **Branding:** event name "Black Box" (logo `Black<span>Box</span>`), TECHFEST 2026, organised by the Dept. of Electronics & Instrumentation Engineering; tagline "Decode • Innovate • Overcome"; motto "You can't see inside, but you MUST figure it out". Teams of 2–4, open to all branches, no electronics experience needed. Prizes ₹5000 / ₹3000 / ₹2000. Akash said "design the things yourself" for lobby/finish copy. Never say "round" on screen.
+- **Admin page:** Akash said "make it convenient for handling things under event stress". Plan: password login, big projector leaderboard view (toggle) plus an operator view with per-team action buttons (confirm before destructive ones), live activity log, CSV export, registration toggle.
+- **Redis setup:** Akash does not use the Vercel → Storage flow. He creates the database at console.upstash.com himself and sets the env vars in Vercel and `.env.local`: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_KEY` (8+ chars). (He mentioned Supabase keys too; Supabase is **not** used, so don't add it.) Production throws a clear error if the Redis vars are missing.
 
 **Next steps (planned order)**
-1. Scaffold the Next.js app at the repo root without touching `games/`. Load `games/_shared/theme.css` and the Google Fonts globally.
-2. Akash creates the Upstash Redis database in Vercel → Storage and sets `ADMIN_KEY`; pull env vars locally with `vercel env pull`.
-3. API route handlers: register team (httpOnly cookie), start timer, check answer (server-side judging with types `text`/`exact`/`pairs`/`circle`, rate limit), buy hint, report violation, leaderboard (admin), undo elimination (admin).
-4. Play flow: lobby (team name) → 3 checkpoints × 5 games → finish page. Header timer/progress, volunteer overlay, the `ctx` implementation from `games/GEMINI.md`, and anti-cheat.
-5. `/admin` projector leaderboard (polls ~5s) with admin actions.
-6. A game registry mapping checkpoint/slot → game id, plus a placeholder game so the flow works before Aayush's games arrive.
-7. Deploy, then rehearse with several devices and a phone hotspot.
+1. Play flow: lobby (team name, rejoin code) → instructions → start (fullscreen) → 3 checkpoints × 5 games → finish page. Header timer (synced via `serverNow`), progress pills, volunteer overlay, the `ctx` implementation from `games/GEMINI.md` (incl. `ctx.hintCosts`), anti-cheat reporting to `/api/violation`.
+2. A placeholder client game (`demo-mini`, `demo-blackbox`) so the flow works before Aayush's games arrive. Load games through an **explicit static map** of `() => import('@/games/<id>/index.js')`, never a template-string import (that would bundle every file in `games/`, including `answers.js`).
+3. `/admin` page as planned above.
+4. Deploy, then rehearse with several devices and a phone hotspot.
 
 **How Akash likes to work**
 - Ask him the design questions before building. He guides decisions and answers them in batches.
@@ -38,7 +40,7 @@ Read this first when starting a new session.
 
 ## Project status
 
-Early stage: the framework (app shell) has not been started, and no build tooling or tests exist yet. What is in the repo:
+See the session handoff above for what is built. Besides the Next.js app (`app/`, `lib/`, `server/`), the repo has:
 
 - `BLACKBOX_ROUND2_REFERENCE.md`: design spec extracted from the reference site
 - `CLAUDE.md` (this file): rules for Akash / Claude Code

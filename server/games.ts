@@ -1,0 +1,28 @@
+import "server-only";
+import type { AnswerRule } from "./judge";
+import { HINT_COSTS } from "@/lib/config";
+import * as demoMini from "./answers/demo-mini";
+import * as demoBlackbox from "./answers/demo-blackbox";
+
+// Server-only answers and hints for every game id used in lib/registry.ts.
+// Integrating a game: move games/<id>/answers.js (and hints.js) to
+// server/answers/<id>.js, add `import 'server-only'` at the top, and register it here.
+
+type ServerGame = { answers: Record<string, AnswerRule>; hints?: readonly string[] };
+
+const GAMES: Record<string, ServerGame> = {
+  "demo-mini": { answers: demoMini.ANSWERS },
+  "demo-blackbox": { answers: demoBlackbox.ANSWERS, hints: demoBlackbox.HINTS },
+};
+
+export function serverGame(id: string): ServerGame {
+  const g = GAMES[id];
+  if (!g) throw new Error(`No server answers registered for game "${id}"`);
+  if (g.hints && g.hints.length !== HINT_COSTS.length) throw new Error(`Game "${id}" must have ${HINT_COSTS.length} hints`);
+  return g;
+}
+
+/** Every answer key of a game; the game is complete when all are solved. */
+export function answerKeys(id: string): string[] {
+  return Object.keys(serverGame(id).answers);
+}
