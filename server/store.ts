@@ -35,9 +35,17 @@ export interface Store {
 
 const str = (v: unknown) => (v == null ? null : String(v));
 
-function strRecord(h: Record<string, unknown> | null | undefined): Record<string, string> {
+/**
+ * HGETALL result → plain object. With automaticDeserialization: false, Upstash returns the
+ * raw Redis reply, a flat [field, value, field, value, …] array; accept objects too.
+ */
+function strRecord(h: unknown): Record<string, string> {
   const out: Record<string, string> = {};
-  if (h) for (const [k, v] of Object.entries(h)) out[k] = String(v);
+  if (Array.isArray(h)) {
+    for (let i = 0; i + 1 < h.length; i += 2) out[String(h[i])] = String(h[i + 1]);
+  } else if (h && typeof h === "object") {
+    for (const [k, v] of Object.entries(h)) out[k] = String(v);
+  }
   return out;
 }
 
@@ -61,7 +69,7 @@ class UpstashStore implements Store {
     if (!keys.length) return [];
     const p = this.r.pipeline();
     for (const k of keys) p.hgetall(k);
-    const res = (await p.exec()) as (Record<string, unknown> | null)[];
+    const res = (await p.exec()) as unknown[];
     return res.map(strRecord);
   }
   async hget(k: string, f: string) { return str(await this.r.hget(k, f)); }
