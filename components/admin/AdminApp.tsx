@@ -29,7 +29,6 @@ type TeamRow = {
 
 type Overview = {
   serverNow: number;
-  registrationOpen: boolean;
   timerMs: number;
   totalSlots: number;
   teams: TeamRow[];
@@ -346,9 +345,6 @@ export default function AdminApp() {
         <span className="ad-top__tag">Control desk</span>
         <span className={`ad-live ${stale ? "is-stale" : ""}`}><span className="ad-live__dot" />{stale ? "CONNECTION LOST" : `LIVE · ${clock(serverNow)}`}</span>
         <span className="ad-top__spacer" />
-        <ConfirmButton className={data.registrationOpen ? "is-green" : "is-red"} confirm={data.registrationOpen ? "Tap to close registration" : "Tap to open registration"} onConfirm={() => act("setRegistration", { open: !data.registrationOpen })}>
-          {data.registrationOpen ? "● Registration open" : "● Registration closed"}
-        </ConfirmButton>
         <button className="ad-btn" onClick={() => setHash("#projector")}>📺 Projector view</button>
         <button className="ad-btn" onClick={() => setHash("#test")}>🎮 Test a game</button>
         <a className="ad-btn" href="/api/admin/export">⬇ Export CSV</a>

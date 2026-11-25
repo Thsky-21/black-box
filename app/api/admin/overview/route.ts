@@ -2,16 +2,15 @@ import { TIMER_MS, TOTAL_SLOTS } from "@/lib/config";
 import { SLOTS } from "@/lib/registry";
 import { requireAdmin } from "@/server/auth";
 import { route } from "@/server/http";
-import { deadlineOf, listTeams, phaseOf, rankTeams, registrationOpen } from "@/server/teams";
+import { deadlineOf, listTeams, phaseOf, rankTeams } from "@/server/teams";
 
 /** Everything the admin/projector page needs in one poll. */
 export const GET = route(async (req) => {
   requireAdmin(req);
   const now = Date.now();
-  const [teams, regOpen] = await Promise.all([listTeams(), registrationOpen()]);
+  const teams = await listTeams();
   return {
     serverNow: now,
-    registrationOpen: regOpen,
     timerMs: TIMER_MS,
     totalSlots: TOTAL_SLOTS,
     teams: rankTeams(teams).map((t, i) => {

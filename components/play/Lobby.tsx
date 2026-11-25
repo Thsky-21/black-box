@@ -5,7 +5,6 @@ import { api, HttpError, type PlayerState } from "@/lib/client/api";
 
 const ERRORS: Record<string, string> = {
   "name-taken": "That team name is already taken. Pick another one. (Moved laptops? Use a rejoin code below.)",
-  "registration-closed": "Registration is closed. Please speak to an organiser.",
   "bad-name-length": "Team names must be 2 to 24 characters.",
   "bad-name-chars": "Use letters, numbers, spaces and . _ - & ' ! only.",
   "bad-name": "Enter a team name.",

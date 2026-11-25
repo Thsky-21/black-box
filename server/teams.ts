@@ -14,7 +14,6 @@ import { store } from "./store";
 // a request (double click, retry, refresh) never awards points twice.
 const K = {
   names: "bb:names", //                      HASH nameLower → teamId
-  settings: "bb:settings", //                HASH regClosed
   team: (id: string) => `bb:team:${id}`, //  HASH team fields (see Team)
   done: (id: string) => `bb:done:${id}`, //  HASH slot → completedAt
   ack: (id: string) => `bb:ack:${id}`, //    HASH slot → volunteer step continued at
@@ -99,15 +98,6 @@ export async function getTeamByToken(cookie: string | undefined) {
   return timingSafeEqual(Buffer.from(secret), Buffer.from(t.token)) ? t : null;
 }
 
-// ── settings ──────────────────────────────────────────────────────────────────
-export async function registrationOpen() {
-  return (await store().hget(K.settings, "regClosed")) !== "1";
-}
-
-export async function setRegistrationOpen(open: boolean) {
-  await store().hset(K.settings, { regClosed: open ? "0" : "1" });
-}
-
 // ── derived state ─────────────────────────────────────────────────────────────
 export function deadlineOf(t: Team) {
   return t.startedAt == null ? null : t.startedAt + TIMER_MS + t.extraMs;
@@ -183,7 +173,6 @@ const newToken = () => randomBytes(24).toString("base64url");
 
 export async function registerTeam(rawName: unknown) {
   const name = cleanTeamName(rawName);
-  if (!(await registrationOpen())) throw new ApiError(403, "registration-closed");
   const s = store();
   const id = randomBytes(6).toString("hex");
   if (!(await s.hsetnx(K.names, name.toLowerCase(), id))) throw new ApiError(409, "name-taken");
@@ -377,15 +366,11 @@ async function mustGetTeam(id: unknown) {
 }
 
 export type AdminAction =
-  | "reinstate" | "addTime" | "adjustScore" | "skipGame" | "rejoinCode" | "resetTeam" | "deleteTeam" | "setRegistration";
+  | "reinstate" | "addTime" | "adjustScore" | "skipGame" | "rejoinCode" | "resetTeam" | "deleteTeam";
 
 export async function adminAction(action: unknown, body: Record<string, unknown>) {
   const s = store();
   switch (action as AdminAction) {
-    case "setRegistration":
-      await setRegistrationOpen(body.open === true);
-      return {};
-
     case "reinstate": {
       const t = await mustGetTeam(body.teamId);
       await s.hset(K.team(t.id), { eliminated: "0", violations: 0 });

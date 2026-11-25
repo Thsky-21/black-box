@@ -192,11 +192,6 @@ check("rejoin code is single-use", r.status === 403, r);
 r = await admin.call("GET", "/api/admin/export", undefined, true);
 check("CSV export", r.status === 200 && r.data.includes("rank,") === false && r.data.includes('"rank"') && r.data.includes(nameA), r.data.slice(0, 200));
 
-r = await admin.call("POST", "/api/admin/action", { action: "setRegistration", open: false });
-r = await client().call("POST", "/api/team", { name: `Late ${uniq}` });
-check("registration closed blocks new teams", r.status === 403 && r.data.error === "registration-closed", r);
-await admin.call("POST", "/api/admin/action", { action: "setRegistration", open: true });
-
 r = await admin.call("POST", "/api/admin/action", { action: "resetTeam", teamId: rowB.id });
 r = await B.call("GET", "/api/state");
 check("resetTeam returns team to the start", r.data.phase === "ready" && r.data.score === 0 && r.data.completed === 0, r.data);

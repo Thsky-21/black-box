@@ -5,7 +5,7 @@ import { adminAction } from "@/server/teams";
 /**
  * { action, teamId?, ... }:
  *   reinstate | addTime {minutes} | adjustScore {delta} | skipGame | rejoinCode
- *   | resetTeam | deleteTeam | setRegistration {open}
+ *   | resetTeam | deleteTeam
  */
 export const POST = route(async (req) => {
   requireAdmin(req);

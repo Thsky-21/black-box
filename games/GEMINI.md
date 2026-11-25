@@ -7,7 +7,7 @@ These are the rules for building the **games** of the BlackBox puzzle event site
 ## 1. Project & roles
 
 - **Project:** a timed puzzle event website for a tech fest, modelled on https://blackbox-round2.vercel.app/. Each team has its own timer running through the whole game. After a game is solved, a volunteer hands the team a physical puzzle piece before the next game starts.
-- **Structure: 3 checkpoints × (4 mini games + 1 Black Box game) = 15 games** (12 mini games, 3 Black Box games). On screen it is always called a **"checkpoint"**, never a "round".
+- **Structure: checkpoints 1–3 = 4 mini games + 1 Black Box game each; checkpoint 4 (finale) = 2 Black Box games. 17 games in total** (12 mini games, 5 Black Box games). On screen it is always called a **"checkpoint"**, never a "round".
   - **Mini game:** a self-contained puzzle worth **50 points**.
   - **Black Box game:** the last game of each checkpoint, a **logic puzzle from electronics**, worth **100 points**. It offers **3 hints**, bought in order, costing **15, 25 and 35 points** (75 for all three; see `ctx.buyHint` and `ctx.hintCosts` in §4).
 - **Aayush (you, using Antigravity):** designs and builds **all the games**, inside `games/` only.
@@ -21,7 +21,7 @@ Read these before starting any work:
 
 - **Only create or edit files inside `games/<game-id>/`.** Never edit files at the repo root, `games/_shared/`, or another game's folder. (One exception: create `games/_shared/theme.css` from §11 if it is missing.) If you need something changed there, write it in your game's `README.md` under "Requests for Akash" and mention it in the pull request.
 - A game must **never**:
-  - run the team's overall timer, show or calculate the team's score, or render the header, progress pills, "Checkpoint N of 3 · Game M of 5" label, volunteer overlay or checkpoint-complete banner (the framework does these)
+  - run the team's overall timer, show or calculate the team's score, or render the header, progress pills, "Checkpoint N of 4 · Game M of N" label, volunteer overlay or checkpoint-complete banner (the framework does these)
   - decide on its own that an answer is correct. Every check goes through `ctx.checkAnswer`, which the server answers (see §4).
   - read or write `localStorage` / `sessionStorage` directly (use `ctx.progress`)
   - request or exit fullscreen, block keys, or add anti-cheat logic
