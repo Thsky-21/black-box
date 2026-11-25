@@ -1,0 +1,100 @@
+/* Player-facing framework screens. Tokens/animations come from games/_shared/theme.css. */
+
+/* ── generic ── */
+.fw-center { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 16px; text-align: center; }
+.fw-spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(var(--purple-rgb), .2); border-top-color: var(--purple); animation: bb-spin .8s linear infinite; }
+.fw-muted { color: var(--muted); }
+.fw-h1 { font-size: 30px; font-weight: 700; margin: 6px 0 12px; text-align: center; line-height: 1.2; }
+.fw-logo { font-weight: 700; letter-spacing: -.5px; color: var(--text); }
+.fw-logo span { color: var(--purple); }
+.fw-link { background: none; border: 0; padding: 4px; color: var(--purple-light); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.fw-link:hover { color: var(--teal); }
+.fw-btn-block { width: 100%; }
+
+/* ── header ── */
+.fw-header { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.fw-header .fw-logo { font-size: 20px; white-space: nowrap; }
+.fw-header__right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+.fw-team { font-size: 13px; color: var(--muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fw-team strong { color: var(--text); font-weight: 600; }
+.fw-score { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--teal); padding: 6px 12px; border-radius: 10px; background: rgba(var(--teal-rgb), .08); border: 1px solid rgba(var(--teal-rgb), .30); }
+.fw-timer { font-family: var(--mono); font-size: 18px; font-weight: 600; padding: 6px 14px; border-radius: 12px; color: var(--purple-light); background: rgba(var(--purple-rgb), .12); border: 1px solid rgba(var(--purple-rgb), .35); transition: all .3s; min-width: 96px; text-align: center; }
+.fw-timer.is-warn { color: var(--amber); background: rgba(var(--amber-rgb), .12); border-color: rgba(var(--amber-rgb), .40); }
+.fw-timer.is-danger { color: var(--red); background: rgba(var(--red-rgb), .12); border-color: rgba(var(--red-rgb), .40); animation: bb-blink .7s steps(1) infinite; }
+.fw-pills { display: flex; gap: 10px; }
+.fw-pill-group { display: flex; gap: 4px; }
+.fw-pill { width: 28px; height: 5px; border-radius: 3px; background: var(--border); transition: background .3s, box-shadow .3s; }
+.fw-pill.is-active { background: var(--purple); box-shadow: 0 0 8px rgba(var(--purple-rgb), .6); }
+.fw-pill.is-done { background: var(--green); }
+.fw-pill.is-bb { width: 34px; }
+@media (max-width: 900px) {
+  .fw-header { padding: 10px 16px; flex-wrap: wrap; }
+  .fw-pill { width: 16px; } .fw-pill.is-bb { width: 22px; }
+  .fw-team { display: none; }
+}
+
+/* ── game area ── */
+.fw-game-head { text-align: center; margin-bottom: 18px; }
+.fw-game-head .bb-label .fw-bb-tag { color: var(--amber); }
+.fw-game-root { min-height: 200px; }
+.fw-game-error { text-align: center; }
+
+/* ── lobby ── */
+.fw-lobby { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 16px; overflow: hidden; }
+.fw-circuit { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .22; pointer-events: none; }
+.fw-hero { position: relative; text-align: center; margin-bottom: 28px; }
+.fw-hero__fest { font-family: var(--mono); font-size: 12px; letter-spacing: 3px; color: var(--teal); text-transform: uppercase; }
+.fw-hero__title { font-size: 64px; font-weight: 700; letter-spacing: -2px; margin: 8px 0 6px; line-height: 1; }
+.fw-hero__title span { color: var(--purple); text-shadow: 0 0 30px rgba(var(--purple-rgb), .45); }
+.fw-hero__tagline { font-family: var(--mono); font-size: 13px; letter-spacing: 2px; color: var(--purple-light); text-transform: uppercase; }
+.fw-hero__motto { margin: 14px auto 0; max-width: 520px; color: var(--muted); font-size: 15px; line-height: 1.6; font-style: italic; }
+.fw-hero__org { margin-top: 6px; font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+.fw-lobby-card { position: relative; width: 100%; max-width: 460px; padding: 30px 28px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 30px 60px rgba(0, 0, 0, .35); }
+.fw-lobby-card h2 { margin: 0 0 4px; font-size: 20px; }
+.fw-lobby-card p.fw-muted { margin: 0 0 20px; font-size: 14px; line-height: 1.5; }
+.fw-field { display: block; margin-bottom: 14px; text-align: left; }
+.fw-field > span { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--purple-light); }
+.fw-field .bb-input { width: 100%; }
+.fw-lobby-foot { margin-top: 16px; text-align: center; }
+.fw-chips { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
+.fw-chip { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--purple-light); padding: 6px 12px; border-radius: 999px; background: rgba(var(--purple-rgb), .10); border: 1px solid rgba(var(--purple-rgb), .28); }
+.fw-chip.is-teal { color: var(--teal); background: rgba(var(--teal-rgb), .08); border-color: rgba(var(--teal-rgb), .28); }
+@media (max-width: 520px) { .fw-hero__title { font-size: 46px; } .fw-lobby-card { padding: 24px 18px; } }
+
+/* ── briefing ── */
+.fw-brief .bb-instructions { font-size: 15px; line-height: 1.6; }
+.fw-brief .bb-rule { margin-bottom: 10px; }
+.fw-brief .bb-badge { margin-top: 8px; }
+.fw-brief__start { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 8px; }
+.fw-brief__start .bb-btn { font-size: 16px; padding: 15px 40px; }
+
+/* ── overlays ── */
+.fw-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: rgba(10, 10, 15, .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); overflow-y: auto; }
+.fw-overlay__inner { width: 100%; max-width: 560px; text-align: center; animation: bb-modal-scale .35s var(--ease-spring); }
+.fw-overlay__emoji { font-size: 72px; line-height: 1; margin-bottom: 14px; display: inline-block; }
+.fw-overlay__emoji.is-bounce { animation: bb-bounce 1.6s ease-in-out infinite; }
+.fw-overlay__emoji.is-pulse { animation: bb-pulse 1.6s ease-in-out infinite; }
+.fw-overlay__title { font-size: 32px; font-weight: 700; margin: 0 0 10px; }
+.fw-overlay__title.is-green { color: var(--green); }
+.fw-overlay__title.is-amber { color: var(--amber); }
+.fw-overlay__title.is-red { color: var(--red); }
+.fw-overlay__title.is-purple { color: var(--purple-light); }
+.fw-overlay__text { color: var(--muted); font-size: 16px; line-height: 1.6; margin: 0 auto 22px; max-width: 480px; }
+.fw-overlay__text strong { color: var(--text); }
+.fw-overlay .bb-btn { font-size: 16px; padding: 14px 36px; }
+.fw-overlay .bb-stats { margin: 0 0 24px; }
+.fw-cp-banner { margin: 0 auto 22px; padding: 16px 20px; border-radius: 16px; background: rgba(var(--green-rgb), .10); border: 2px solid rgba(var(--green-rgb), .50); color: var(--green); font-weight: 600; box-shadow: 0 0 35px rgba(var(--green-rgb), .18); }
+.fw-cp-banner small { display: block; margin-top: 4px; color: var(--muted); font-weight: 400; }
+.fw-piece { display: inline-block; margin-bottom: 22px; padding: 8px 16px; border-radius: 10px; font-family: var(--mono); font-size: 13px; letter-spacing: 1px; color: var(--teal); background: rgba(var(--teal-rgb), .08); border: 1px solid rgba(var(--teal-rgb), .30); }
+.fw-warn-count { display: inline-block; margin-bottom: 18px; padding: 8px 16px; border-radius: 12px; font-family: var(--mono); font-weight: 600; color: var(--red); background: rgba(var(--red-rgb), .12); border: 1px solid rgba(var(--red-rgb), .30); }
+
+/* ── finish ── */
+.fw-finish { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px 16px; background: linear-gradient(135deg, rgba(var(--purple-rgb), .10), rgba(var(--teal-rgb), .10)), var(--bg); text-align: center; }
+.fw-finish__emoji { font-size: 84px; display: inline-block; animation: bb-bounce 1.6s ease-in-out infinite; }
+.fw-finish__title { font-size: 48px; font-weight: 700; margin: 12px 0 10px; background: linear-gradient(135deg, var(--purple-light), var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.15; }
+.fw-finish .bb-stats { margin: 26px 0; }
+@media (max-width: 520px) { .fw-finish__title { font-size: 36px; } }
+
+/* ── toast ── */
+.fw-toast { position: fixed; left: 50%; bottom: 24px; z-index: 120; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--amber); background: rgba(19, 19, 26, .96); border: 1px solid rgba(var(--amber-rgb), .45); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); animation: bb-modal-scale .3s var(--ease-spring); }
+.fw-toast.is-error { color: #ff6b78; border-color: rgba(var(--red-rgb), .45); }

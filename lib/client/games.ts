@@ -1,0 +1,44 @@
+// Client-side game loader. EXPLICIT static map only: a template-string import such as
+// import(`@/games/${id}/index.js`) would make the bundler include every file under games/,
+// including answers.js. Each game's game.css is imported here too (all selectors are
+// scoped under .game-<id>, so loading them all is safe).
+//
+// Integrating a game: add its CSS import and a loader line below, put its id in
+// lib/registry.ts, and move its answers/hints to server/answers/ (see server/games.ts).
+import "@/games/demo-mini/game.css";
+import "@/games/demo-blackbox/game.css";
+
+export type GameMeta = {
+  id: string;
+  kind: "mini" | "blackbox";
+  title: string;
+  answerKeys: string[];
+  estimatedMinutes?: number;
+};
+
+export type HintResult = { ok: boolean; hint?: string; index?: number; cost?: number; reason?: "no-points" | "no-hints-left" };
+
+export type GameCtx = {
+  signal: AbortSignal;
+  complete(): void;
+  checkAnswer(key: string, value: unknown): Promise<boolean>;
+  buyHint(): Promise<HintResult>;
+  hintCosts: readonly number[];
+  progress: { get(): Record<string, unknown>; set(obj: unknown): void };
+};
+
+export type GameModule = {
+  meta: GameMeta;
+  mount(root: HTMLElement, ctx: GameCtx): { unmount?(): void } | void;
+};
+
+const LOADERS: Record<string, () => Promise<unknown>> = {
+  "demo-mini": () => import("@/games/demo-mini/index.js"),
+  "demo-blackbox": () => import("@/games/demo-blackbox/index.js"),
+};
+
+export async function loadGame(id: string): Promise<GameModule> {
+  const load = LOADERS[id];
+  if (!load) throw new Error(`Game "${id}" is not registered in lib/client/games.ts`);
+  return (await load()) as GameModule;
+}

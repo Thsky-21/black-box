@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Games are plain ES modules built to games/GEMINI.md, not linted with the app.
+    "games/**",
   ]),
 ]);
 

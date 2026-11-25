@@ -1,0 +1,4 @@
+.game-demo-mini .demo-mini-card { display: flex; gap: 12px; max-width: 560px; margin: 0 auto; }
+.game-demo-mini .demo-mini-input { flex: 1; }
+.game-demo-mini .demo-mini-fb { max-width: 560px; margin-left: auto; margin-right: auto; }
+@media (max-width: 520px) { .game-demo-mini .demo-mini-card { flex-direction: column; } }
