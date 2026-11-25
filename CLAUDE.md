@@ -8,15 +8,17 @@ Early stage: the framework (app shell) has not been started, and no build toolin
 
 - `BLACKBOX_ROUND2_REFERENCE.md`: design spec extracted from the reference site
 - `CLAUDE.md` (this file): rules for Akash / Claude Code
-- `GEMINI.md`: rules for Aayush / Antigravity (the games contract)
-- `games/_shared/theme.css`: shared design tokens, `bb-` classes and `bb-` animations (same content as `GEMINI.md` §11)
+- `games/GEMINI.md`: rules for Aayush / Antigravity (the games contract)
+- `games/_shared/theme.css`: shared design tokens, `bb-` classes and `bb-` animations (same content as `games/GEMINI.md` §11)
 - `games/<game-id>/`: one folder per game, added by Aayush through pull requests (none yet)
 
-Remote: `origin` → https://github.com/Thsky-21/black-box.git, default branch `main`. When a stack is chosen for the framework, add its build/run/test commands below.
+Remote: `origin` → https://github.com/Thsky-21/black-box.git, default branch `main`.
+
+**Stack (decided):** Next.js (App Router) deployed on Vercel. Route handlers under `app/api/` provide the team, checkpoint and leaderboard APIs, with **Upstash Redis** for storage (no other database, no auth library). Games stay as plain ES modules in the root `games/` folder. The framework loads them on the client with a dynamic `import()` and calls `mount(root, ctx)` (see `games/GEMINI.md`). Do not convert games into React components. Add the Next.js build/run commands below once the app is scaffolded.
 
 ## Commands
 
-The site is plain HTML/CSS/ES-module JavaScript with no build step. ES modules need a local server, so run it from the repo root:
+Until the Next.js app is scaffolded, games are tested on their own with a static server (they are plain ES modules, which need a server). Run it from the repo root:
 
 ```bash
 python -m http.server 8000      # or: npx serve .
@@ -39,13 +41,13 @@ Two people work on this repo with different AI tools. Respect the ownership boun
 | Person | Tool | Owns | Does not touch |
 |---|---|---|---|
 | **Akash** | Claude Code (this file) | Everything outside `games/<game-id>/`: the app shell, lobby, header/timer/progress pills, page state machine, `gameState` persistence, volunteer overlay, anti-cheat, answer checking, deployment, and `games/_shared/` (the shared theme) | The inside of a game folder, except for small integration fixes agreed with Aayush |
-| **Aayush** | Antigravity (Gemini), guided by `GEMINI.md` | Everything inside `games/<game-id>/`: each game's mechanics, content, game-specific CSS and its standalone preview | The app shell, `games/_shared/`, other root files |
+| **Aayush** | Antigravity (Gemini), guided by `games/GEMINI.md` | Everything inside `games/<game-id>/`: each game's mechanics, content, game-specific CSS and its standalone preview | The app shell, `games/_shared/`, other root files |
 
-- **`GEMINI.md` is the contract with the games side.** It defines the folder layout, the `mount(root, ctx)` game interface, the CSS scoping rules and the git workflow Aayush follows. If the framework's needs change (e.g. a new `ctx` method), update `GEMINI.md` in the same commit and tell Aayush, so both sides stay in sync.
-- **Integrating a game:** Aayush opens a pull request from a `game/<game-id>` branch. Review it against the `GEMINI.md` checklist (only touches its own folder, exports `meta` + `mount`, CSS scoped under `.game-<id>`, answers in `answers.js`, calls `ctx.complete()` exactly once). Then add it to the framework's game registry, which fixes its checkpoint order.
+- **`games/GEMINI.md` is the contract with the games side.** It defines the folder layout, the `mount(root, ctx)` game interface, the CSS scoping rules and the git workflow Aayush follows. If the framework's needs change (e.g. a new `ctx` method), update `games/GEMINI.md` in the same commit and tell Aayush, so both sides stay in sync.
+- **Integrating a game:** Aayush opens a pull request from a `game/<game-id>` branch. Review it against the `games/GEMINI.md` checklist (only touches its own folder, exports `meta` + `mount`, CSS scoped under `.game-<id>`, answers in `answers.js`, calls `ctx.complete()` exactly once). Then add it to the framework's game registry, which fixes its checkpoint order.
 - **The framework provides, games never do:** the "Checkpoint N of 8" label and H1 (from the game's `meta`), the timer, progress pills, volunteer overlay, checkpoint-complete banner, `sessionStorage` access, fullscreen/anti-cheat, and navigation between checkpoints.
-- **The shared theme is defined in `GEMINI.md` §11** and lives at `games/_shared/theme.css`; it provides the design tokens, `bb-` utility classes and `bb-` keyframes. The framework should load the same file rather than duplicate the tokens. If you change the theme, update `GEMINI.md` §11 and `theme.css` together.
-- The framework must implement the `ctx` object exactly as specified in `GEMINI.md`, including cleanup through `ctx.signal` and calling the returned `unmount()` when leaving a game.
+- **The shared theme is defined in `games/GEMINI.md` §11** and lives at `games/_shared/theme.css`; it provides the design tokens, `bb-` utility classes and `bb-` keyframes. The framework should load the same file rather than duplicate the tokens. If you change the theme, update `games/GEMINI.md` §11 and `theme.css` together.
+- The framework must implement the `ctx` object exactly as specified in `games/GEMINI.md`, including cleanup through `ctx.signal` and calling the returned `unmount()` when leaving a game.
 
 ## Goal
 

@@ -2,6 +2,8 @@
 
 These are the rules for building the **games** of the BlackBox puzzle event site. Follow them exactly: another person integrates your games into the framework, and these rules are what make that integration painless.
 
+> This file lives at `games/GEMINI.md`. Paths below are relative to the **repo root** unless they start with `./` or `../`.
+
 ## 1. Project & roles
 
 - **Project:** a timed (45-minute), 8-checkpoint puzzle event website for a tech fest, modelled on https://blackbox-round2.vercel.app/. Each checkpoint is one game. After a game is solved, a volunteer hands the player a physical puzzle piece before the next game starts.
@@ -9,8 +11,8 @@ These are the rules for building the **games** of the BlackBox puzzle event site
 - **Akash (using Claude Code):** builds the overall framework (lobby, timer, header, progress, page flow, volunteer overlay, saving progress, anti-cheat, answer checking, deployment) and integrates the games.
 
 Read these before starting any work:
-1. `BLACKBOX_ROUND2_REFERENCE.md`: how the reference site and each of its 8 checkpoints work. Use it for mechanics and ideas, but write **our own** puzzle content.
-2. The **"Design instructions (MANDATORY)"** section of `CLAUDE.md`: the exact colours, box/highlight styles, glows, buttons and click animations. Every game must look like the reference site.
+1. `BLACKBOX_ROUND2_REFERENCE.md` (repo root): how the reference site and each of its 8 checkpoints work. Use it for mechanics and ideas, but write **our own** puzzle content.
+2. The **"Design instructions (MANDATORY)"** section of `CLAUDE.md` (repo root): the exact colours, box/highlight styles, glows, buttons and click animations. Every game must look like the reference site. You only read these two files; never edit them.
 
 ## 2. Hard boundaries
 
@@ -22,12 +24,35 @@ Read these before starting any work:
   - navigate pages, change `location`, or use `history`
   - use global CSS selectors (`body`, `h1`, `*`, `button` …) or define `:root` variables
   - hotlink images from other websites (put your own assets in `games/<game-id>/assets/`)
-  - add npm dependencies or a build step. Games are **plain HTML/CSS/JavaScript (ES modules)**, with no frameworks.
+  - add npm dependencies or a build step. Games are **plain HTML/CSS/JavaScript (ES modules)**, with no frameworks. (The framework is Next.js, but your games stay plain JS; Akash's code loads them.)
+  - touch `window`, `document` or `localStorage` at the **top level** of a module. Only use them inside `mount()` or functions it calls. Next.js may load your files on the server, where those don't exist.
+  - use `alert()`, `confirm()` or `prompt()` inside the game itself (the preview stub may)
+
+### Next.js compatibility rules
+
+The framework is a **Next.js app on Vercel**. It imports your game with `import('../games/<game-id>/index.js')` and its bundler packages your files. Your game must work both in `preview.html` (plain browser) **and** inside Next.js, so:
+
+- **Imports:** only relative imports with the full extension: `import { CONTENT } from './content.js';`. No bare package names, no imports from outside your own game folder, no CSS imports in JS (`import './game.css'` is not allowed; the framework loads `game.css` itself).
+- **Exports:** `index.js` has only **named exports** (`meta`, `mount`). No default export. `content.js` exports `CONTENT`, `answers.js` exports `ANSWERS`.
+- **No side effects on import:** importing a file must only define constants and functions. Don't run code, add listeners or start timers at the top level; do it inside `mount()`.
+- **Assets (images, sounds):** never use a plain string path like `'assets/cat.png'` (it breaks inside Next.js). Build the URL from the module's location:
+  ```js
+  const catUrl = new URL('./assets/cat.png', import.meta.url).href;   // inside mount()
+  img.src = catUrl;
+  ```
+  Write the `new URL(...)` call literally like this (a fixed string path), so the bundler can find the file. Keep images small (compress them; ideally under 300 KB each).
+- **No `fetch()` of your own files** (no loading `./data.json`). Put all data in `content.js` as JavaScript.
+- **CSS `url()`:** don't reference images from `game.css`. Set image sources from JavaScript using the rule above.
+- **Fonts:** don't load fonts. Space Grotesk and JetBrains Mono are loaded by the framework (and by `preview.html` for testing).
+- **No global names:** don't create global variables or `window.something`. Everything stays inside your module.
+- **Plain modern JavaScript only:** no TypeScript, JSX or React in game files.
+- **Answers are bundled for now.** `answers.js` may later be moved to the server by Akash. Never import `answers.js` from `index.js` or `content.js`; only the framework (or `preview.html`) reads it.
 
 ## 3. Folder layout
 
 ```
 games/
+  GEMINI.md                ← this file (rules), do not edit
   _shared/                 ← owned by Akash, do not edit
     theme.css              ← colour/font tokens + shared base classes
   <game-id>/               ← one folder per game, kebab-case id, e.g. memory-match
@@ -215,18 +240,19 @@ Then open a **pull request** from `game/<game-id>` into `main` on GitHub. Akash 
 - [ ] Progress restores after a refresh through `ctx.progress`
 - [ ] Every listener uses `ctx.signal`; `unmount()` clears all timers
 - [ ] All CSS and keyframes are scoped/prefixed with the game id; only theme variables are used
+- [ ] Next.js rules (§2): relative `.js` imports only, named exports only, nothing runs at import time, no `window`/`document` at top level, assets via `new URL('./assets/…', import.meta.url)`, no `fetch` of local files, `index.js` never imports `answers.js`
 - [ ] Looks like the reference site (boxes, glows, feedback animations)
 - [ ] Played start-to-finish in `preview.html` with no console errors
 - [ ] `README.md` filled in
 
 ## 10. Working efficiently in Antigravity
 
-- **One game per agent conversation**, on its own branch. Start each task by telling the agent: *"Follow GEMINI.md. Build the game `<game-id>` in `games/<game-id>/` only."*
+- **One game per agent conversation**, on its own branch. Start each task by telling the agent: *"Follow games/GEMINI.md. Build the game `<game-id>` in `games/<game-id>/` only."*
 - For a new game, use the agent's **planning mode** and review its implementation plan before it writes code. Check the plan against §2 (boundaries) and §4 (interface). For small tweaks, the faster mode is fine.
 - Ask the agent to **open `preview.html` in the browser and play-test it** after each change (start the local server from §6 first) and to show you a screenshot or recording.
 - Before you push, ask the agent to run through the §9 checklist.
 - If the agent wants to edit a file outside `games/<game-id>/`, stop it, and add the need to "Requests for Akash" instead.
-- If Antigravity does not pick this file up automatically, add it as a workspace rule (or start each conversation with "Read GEMINI.md first").
+- **Open the whole repo folder (`black-box/`) in Antigravity, not just `games/`,** so the agent can read `CLAUDE.md` and the reference doc and run git. Because this file is inside `games/` (not the repo root), Antigravity may not load it automatically. Add it as a workspace rule, or start every conversation with *"Read games/GEMINI.md first and follow it."*
 
 ## 11. Shared theme — `games/_shared/theme.css`
 
