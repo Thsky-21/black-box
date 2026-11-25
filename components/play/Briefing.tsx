@@ -41,7 +41,7 @@ export function Briefing({ st, onStarted }: { st: PlayerState; onStarted: (s: Pl
         </div>
 
         <div className="bb-instructions">
-          <div className="bb-rule"><span>🎯</span><span><strong>{CHECKPOINTS} checkpoints, played in order.</strong> Checkpoints 1–3 each have 4 mini games and end with a <strong>Black Box game</strong>: a logic puzzle from electronics. The final checkpoint is two Black Box games.</span></div>
+          <div className="bb-rule"><span>🎯</span><span><strong>{CHECKPOINTS} checkpoints, played in order.</strong> Checkpoints 1–3 each have 4 mini games and end with a <strong>Black Box game</strong>: a logic puzzle from electronics. The final checkpoint is three Black Box games.</span></div>
           <div className="bb-rule"><span>🧠</span><span>Mini game = <strong>{POINTS.mini} pts</strong>, Black Box game = <strong>{POINTS.blackbox} pts</strong>. Stuck inside a Black Box? Buy up to 3 hints for <strong>{HINT_COSTS.join(", ")} pts</strong>. They come straight off your score.</span></div>
           <div className="bb-rule"><span>✅</span><span>Solve a game and the next one unlocks: click <strong>&ldquo;Continue to the next game&rdquo;</strong> to move on.</span></div>
           <div className="bb-rule"><span>🚨</span><span><strong>Stay in fullscreen and on this tab.</strong> Leaving fullscreen or switching tabs/windows earns a warning. The {MAX_VIOLATIONS === 2 ? "second" : `${MAX_VIOLATIONS}th`} time, your team is <strong>eliminated</strong>.</span></div>

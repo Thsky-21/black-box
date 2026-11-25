@@ -1,0 +1,63 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preview — bb-diwali-lights</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../_shared/theme.css" />
+  <link rel="stylesheet" href="./game.css" />
+  <style>body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font)} #root{max-width:860px;margin:40px auto;padding:0 20px}</style>
+</head>
+<body>
+  <button id="reset">Reset progress</button>
+  <div id="root"></div>
+  <script type="module">
+    import { meta, mount } from './index.js';
+    import { ANSWERS } from './answers.js';
+    const HINTS = meta.kind === 'blackbox' ? (await import('./hints.js')).HINTS : [];
+    const KEY = 'preview:' + meta.id;
+    const norm = v => String(v).trim().toUpperCase();
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    // Local imitation of the server's judging rules (the real site checks on the server)
+    function judge(rule, value) {
+      if (rule == null) { console.warn('No answer for this key'); return false; }
+      if (typeof rule === 'string' || Array.isArray(rule)) return [].concat(rule).map(norm).includes(norm(value));
+      switch (rule.type) {
+        case 'text':   return [].concat(rule.value).map(norm).includes(norm(value));
+        case 'exact':  return same(rule.value, value);
+        case 'pairs':  return rule.pairs.some(p => same([...p].sort(), [...value].sort()));
+        case 'circle': return Math.hypot(value.x - rule.x, value.y - rule.y) <= rule.r;
+        default: console.warn('Unknown answer type', rule.type); return false;
+      }
+    }
+    const ctrl = new AbortController();
+    let hintsBought = 0;
+    const HINT_COSTS = [15, 25, 35];
+    const ctx = {
+      signal: ctrl.signal,
+      hintCosts: HINT_COSTS,
+      complete: () => { console.log('✅ COMPLETE'); alert('Game complete — ctx.complete() called'); },
+      checkAnswer: async (key, value) => {
+        if (!meta.answerKeys?.includes(key)) console.warn(`Key "${key}" is missing from meta.answerKeys`);
+        await new Promise(r => setTimeout(r, 150));   // imitate network delay
+        return judge(ANSWERS[key], value);
+      },
+      buyHint: async () => {
+        if (meta.kind !== 'blackbox') return { ok: false, reason: 'no-hints-left' };
+        if (hintsBought >= HINTS.length) return { ok: false, reason: 'no-hints-left' };
+        hintsBought++;
+        const cost = HINT_COSTS[hintsBought - 1];
+        console.log(`💡 Hint ${hintsBought} bought (−${cost} points)`);
+        return { ok: true, index: hintsBought, cost, hint: HINTS[hintsBought - 1] };
+      },
+      progress: {
+        get: () => JSON.parse(sessionStorage.getItem(KEY) || '{}'),
+        set: obj => sessionStorage.setItem(KEY, JSON.stringify(obj)),
+      },
+    };
+    document.title = 'Preview — ' + meta.title;
+    mount(document.getElementById('root'), ctx);
+    document.getElementById('reset').onclick = () => { sessionStorage.removeItem(KEY); location.reload(); };
+  </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+/* The Diwali Lights Box (CP4 Black Box). Everything scoped under .game-bb-diwali-lights. */
+
+.game-bb-diwali-lights { position: relative; width: 100%; }
+
+/* ── hints ── */
+.game-bb-diwali-lights .dl-hintbar[aria-disabled="true"] { cursor: default; opacity: .75; }
+.game-bb-diwali-lights .dl-hints { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.game-bb-diwali-lights .dl-hints:empty { display: none; }
+.game-bb-diwali-lights .dl-hint {
+  display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px;
+  background: rgba(var(--amber-rgb), .08); border: 1px solid rgba(var(--amber-rgb), .30); border-radius: 10px;
+  font-size: 14px; line-height: 1.6; animation: bb-modal-scale .3s var(--ease-spring);
+}
+.game-bb-diwali-lights .dl-hint__n { flex: none; color: var(--amber); font-size: 11px; font-weight: 600; letter-spacing: 1.5px; padding-top: 3px; }
+
+/* ── layout ── */
+.game-bb-diwali-lights .dl-layout { display: flex; flex-direction: column; gap: 22px; }
+.game-bb-diwali-lights .dl-panel-label { margin-bottom: 10px; }
+.game-bb-diwali-lights .dl-panel-label--teal { color: var(--teal); }
+
+/* ── the sealed box ── */
+.game-bb-diwali-lights .dl-box {
+  position: relative; overflow: hidden; padding: 34px 20px 18px;
+  background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+  transition: border-color .3s, box-shadow .3s;
+}
+.game-bb-diwali-lights.is-solved .dl-box { border-color: rgba(var(--green-rgb), .7); box-shadow: 0 0 35px rgba(var(--green-rgb), .35); }
+.game-bb-diwali-lights .dl-screw {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #4a4a5e, #1f1f2a 70%); border: 1px solid #3a3a4c;
+}
+.game-bb-diwali-lights .dl-screw::after { content: ''; position: absolute; left: 1px; right: 1px; top: 4px; height: 1px; background: #11111a; transform: rotate(35deg); }
+.game-bb-diwali-lights .dl-screw.tl { top: 9px; left: 9px; }
+.game-bb-diwali-lights .dl-screw.tr { top: 9px; right: 9px; }
+.game-bb-diwali-lights .dl-screw.bl { bottom: 9px; left: 9px; }
+.game-bb-diwali-lights .dl-screw.br { bottom: 9px; right: 9px; }
+.game-bb-diwali-lights .lid-traces { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .22; pointer-events: none; }
+.game-bb-diwali-lights .lid-traces path { fill: none; stroke: var(--purple); stroke-width: 1.5; }
+.game-bb-diwali-lights .lid-traces circle { fill: var(--purple); }
+
+.game-bb-diwali-lights .dl-bulbs { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.game-bb-diwali-lights .dl-status {
+  position: relative; margin-top: 14px; text-align: center; font-size: 11px; letter-spacing: 2px; color: var(--muted);
+}
+
+/* bulb button */
+.game-bb-diwali-lights .dl-bulb {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 4px 10px;
+  background: none; border: 1.5px solid transparent; border-radius: 14px; cursor: pointer; color: var(--text);
+  font-family: var(--font); transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.game-bb-diwali-lights .dl-bulb:hover { border-color: rgba(var(--purple-rgb), .55); background: rgba(var(--purple-rgb), .06); box-shadow: 0 0 0 3px rgba(var(--purple-rgb), .15); }
+.game-bb-diwali-lights .dl-bulb:active .dl-bulb__art { transform: scale(.96); }
+.game-bb-diwali-lights.is-solved .dl-bulb { cursor: default; }
+.game-bb-diwali-lights.is-solved .dl-bulb:hover { border-color: transparent; background: none; box-shadow: none; }
+.game-bb-diwali-lights .dl-bulb__art { display: block; transition: transform .35s var(--ease-spring); }
+.game-bb-diwali-lights .dl-bulb__svg { display: block; width: 58px; height: 81px; overflow: visible; transition: filter .3s; }
+.game-bb-diwali-lights .dl-bulb__name { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; color: var(--muted); }
+.game-bb-diwali-lights .dl-bulb.is-out .dl-bulb__art { transform: translateY(-16px) rotate(-16deg); }
+.game-bb-diwali-lights .dl-bulb.is-out .dl-bulb__name { color: var(--amber); }
+.game-bb-diwali-lights .dl-bulb.is-twist-out .dl-bulb__art { animation: dl-twist-out .45s var(--ease-move); }
+.game-bb-diwali-lights .dl-bulb.is-twist-in .dl-bulb__art { animation: dl-twist-in .45s var(--ease-spring); }
+
+.game-bb-diwali-lights .dl-halo { fill: var(--c); opacity: 0; filter: blur(7px); transition: opacity .3s; }
+.game-bb-diwali-lights .dl-glass-base { fill: #1c1c26; stroke: #3a3a4c; stroke-width: 1.5; }
+.game-bb-diwali-lights .dl-glass { fill: var(--c); opacity: 0; transition: opacity .3s; }
+.game-bb-diwali-lights .dl-filament { fill: none; stroke: #55556a; stroke-width: 1.6; stroke-linejoin: round; transition: stroke .3s; }
+.game-bb-diwali-lights .dl-shine { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 2.5; stroke-linecap: round; }
+.game-bb-diwali-lights .dl-cap { fill: #6e6e8a; stroke: #3a3a4c; stroke-width: 1; }
+.game-bb-diwali-lights .dl-tip { fill: #3a3a4c; }
+
+/* 4 glow levels */
+.game-bb-diwali-lights .dl-bulb[data-lv="1"] .dl-glass { opacity: .28; }
+.game-bb-diwali-lights .dl-bulb[data-lv="1"] .dl-halo { opacity: .06; }
+.game-bb-diwali-lights .dl-bulb[data-lv="1"] .dl-filament { stroke: rgba(255,255,255,.55); }
+.game-bb-diwali-lights .dl-bulb[data-lv="1"] .dl-bulb__svg { filter: drop-shadow(0 0 3px var(--c)); }
+.game-bb-diwali-lights .dl-bulb[data-lv="2"] .dl-glass { opacity: .62; }
+.game-bb-diwali-lights .dl-bulb[data-lv="2"] .dl-halo { opacity: .18; }
+.game-bb-diwali-lights .dl-bulb[data-lv="2"] .dl-filament { stroke: rgba(255,255,255,.8); }
+.game-bb-diwali-lights .dl-bulb[data-lv="2"] .dl-bulb__svg { filter: drop-shadow(0 0 8px var(--c)); }
+.game-bb-diwali-lights .dl-bulb[data-lv="3"] .dl-glass { opacity: 1; }
+.game-bb-diwali-lights .dl-bulb[data-lv="3"] .dl-halo { opacity: .38; }
+.game-bb-diwali-lights .dl-bulb[data-lv="3"] .dl-filament { stroke: #fff; }
+.game-bb-diwali-lights .dl-bulb[data-lv="3"] .dl-bulb__svg { filter: drop-shadow(0 0 16px var(--c)); }
+.game-bb-diwali-lights .dl-bulb[data-lv="3"] .dl-bulb__name { color: var(--text); }
+
+/* ── the wiring drawing (teal = answer) ── */
+.game-bb-diwali-lights .dl-answer {
+  padding: 18px 18px 16px; background: rgba(var(--teal-rgb), .05);
+  border: 2px solid rgba(var(--teal-rgb), .25); border-radius: 16px;
+}
+.game-bb-diwali-lights .dl-diagram-wrap { position: relative; border-radius: 12px; }
+.game-bb-diwali-lights .dl-diagram-wrap.is-wrong { animation: bb-shake .35s; }
+.game-bb-diwali-lights .dl-diagram { display: block; width: 100%; max-width: 560px; margin: 0 auto; overflow: visible; }
+.game-bb-diwali-lights .dl-wires path,
+.game-bb-diwali-lights .dl-wires line { fill: none; stroke: var(--purple-light); stroke-width: 2.5; stroke-linejoin: round; opacity: .75; }
+.game-bb-diwali-lights .dl-wires .dl-dot { fill: var(--purple-light); }
+.game-bb-diwali-lights .dl-wires .dl-cell { stroke: var(--text); stroke-width: 3; opacity: 1; }
+.game-bb-diwali-lights .dl-wires .dl-cell--short { stroke-width: 5; }
+.game-bb-diwali-lights .dl-term { fill: var(--muted); font-family: var(--mono); font-size: 15px; font-weight: 600; text-anchor: middle; }
+.game-bb-diwali-lights .dl-batt { fill: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-anchor: middle; }
+.game-bb-diwali-lights.is-solved .dl-wires path,
+.game-bb-diwali-lights.is-solved .dl-wires > line:not(.dl-cell) { stroke: var(--green); opacity: 1; filter: drop-shadow(0 0 4px rgba(var(--green-rgb), .7)); transition: stroke .4s; }
+
+.game-bb-diwali-lights .dl-sock { cursor: pointer; outline: none; }
+.game-bb-diwali-lights .dl-sock__ring {
+  fill: #13131a; stroke: rgba(var(--teal-rgb), .55); stroke-width: 2; stroke-dasharray: 5 4;
+  transition: stroke .2s, filter .2s;
+}
+.game-bb-diwali-lights .dl-sock__fill { fill: var(--c); opacity: 0; transition: opacity .25s; }
+.game-bb-diwali-lights .dl-sock__num { fill: var(--teal); font-family: var(--mono); font-size: 15px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.game-bb-diwali-lights .dl-sock__name { fill: var(--text); font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-anchor: middle; pointer-events: none; }
+.game-bb-diwali-lights .dl-sock:hover .dl-sock__ring,
+.game-bb-diwali-lights .dl-sock:focus-visible .dl-sock__ring { stroke: var(--teal); stroke-dasharray: none; filter: drop-shadow(0 0 6px rgba(var(--teal-rgb), .6)); }
+.game-bb-diwali-lights .dl-sock.is-selected .dl-sock__ring { stroke: var(--teal); stroke-dasharray: none; stroke-width: 3; filter: drop-shadow(0 0 8px rgba(var(--teal-rgb), .8)); }
+.game-bb-diwali-lights .dl-sock.is-filled .dl-sock__ring { stroke: var(--c); stroke-dasharray: none; }
+.game-bb-diwali-lights .dl-sock.is-filled .dl-sock__fill { opacity: 1; filter: drop-shadow(0 0 6px var(--c)); }
+.game-bb-diwali-lights .dl-sock.is-filled .dl-sock__num { fill: #0a0a0f; }
+.game-bb-diwali-lights .dl-sock.is-pop .dl-sock__fill { animation: dl-pop .4s var(--ease-spring); transform-box: fill-box; transform-origin: center; }
+.game-bb-diwali-lights.is-solved .dl-sock { cursor: default; }
+
+/* bulb tray */
+.game-bb-diwali-lights .dl-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.game-bb-diwali-lights .dl-chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px;
+  background: rgba(var(--purple-rgb), .10); border: 1.5px solid rgba(var(--purple-rgb), .30); border-radius: 999px;
+  color: var(--text); font-size: 11px; font-weight: 600; letter-spacing: 1.5px; cursor: pointer; transition: all .2s;
+}
+.game-bb-diwali-lights .dl-chip:hover { border-color: var(--purple-light); background: rgba(var(--purple-rgb), .22); }
+.game-bb-diwali-lights .dl-chip__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); }
+.game-bb-diwali-lights .dl-chip.is-used { opacity: .35; }
+.game-bb-diwali-lights .dl-chip.is-used:hover { opacity: .7; }
+.game-bb-diwali-lights .dl-chip.is-selected { opacity: 1; border-color: var(--teal); background: rgba(var(--teal-rgb), .14); box-shadow: 0 0 0 3px rgba(var(--teal-rgb), .2); }
+.game-bb-diwali-lights.is-solved .dl-chip { pointer-events: none; opacity: .35; }
+.game-bb-diwali-lights .dl-help { margin-top: 10px; min-height: 16px; text-align: center; font-size: 11px; letter-spacing: 1px; color: var(--muted); }
+
+.game-bb-diwali-lights .dl-submit-row { display: flex; justify-content: center; margin-top: 24px; }
+
+/* success wave */
+.game-bb-diwali-lights .dl-bulb.is-wave .dl-bulb__svg,
+.game-bb-diwali-lights .dl-sock.is-wave .dl-sock__fill { color: var(--c); animation: bb-led-flare .6s var(--wave-delay, 0ms) 2; }
+
+/* hint confirm modal */
+.game-bb-diwali-lights .dl-modal {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(10, 10, 15, .88); backdrop-filter: blur(8px);
+}
+.game-bb-diwali-lights .dl-modal[hidden] { display: none; }
+.game-bb-diwali-lights .dl-modal__panel {
+  width: 100%; max-width: 420px; padding: 28px 24px 22px; text-align: center;
+  background: var(--card); border: 2px solid var(--border); border-radius: 20px;
+  box-shadow: 0 30px 60px rgba(0,0,0,.5); animation: bb-modal-scale .3s var(--ease-spring);
+}
+.game-bb-diwali-lights .dl-modal__emoji { font-size: 44px; animation: bb-pulse 2s infinite; }
+.game-bb-diwali-lights .dl-modal__text { margin: 10px 0 22px; font-size: 16px; line-height: 1.6; }
+.game-bb-diwali-lights .dl-modal__text strong { color: var(--amber); }
+.game-bb-diwali-lights .dl-modal__text span { color: var(--muted); font-size: 13px; }
+.game-bb-diwali-lights .dl-modal__actions { display: flex; gap: 12px; justify-content: center; }
+
+@keyframes dl-twist-out {
+  0% { transform: translateY(0) rotate(0); }
+  40% { transform: translateY(-6px) rotate(-30deg); }
+  100% { transform: translateY(-16px) rotate(-16deg); }
+}
+@keyframes dl-twist-in {
+  0% { transform: translateY(-16px) rotate(-16deg); }
+  60% { transform: translateY(2px) rotate(12deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+@keyframes dl-pop { 0% { transform: scale(.3); } 100% { transform: scale(1); } }
+
+/* ── responsive ── */
+@media (max-width: 680px) {
+  .game-bb-diwali-lights .dl-box { padding: 30px 8px 16px; }
+  .game-bb-diwali-lights .dl-bulbs { gap: 2px; }
+  .game-bb-diwali-lights .dl-bulb { padding: 14px 0 8px; }
+  .game-bb-diwali-lights .dl-bulb__svg { width: 42px; height: 59px; }
+  .game-bb-diwali-lights .dl-bulb__name { font-size: 9px; letter-spacing: .5px; }
+  .game-bb-diwali-lights .dl-answer { padding: 14px 8px; }
+}
