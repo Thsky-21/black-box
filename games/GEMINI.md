@@ -6,19 +6,23 @@ These are the rules for building the **games** of the BlackBox puzzle event site
 
 ## 1. Project & roles
 
-- **Project:** a timed (45-minute), 8-checkpoint puzzle event website for a tech fest, modelled on https://blackbox-round2.vercel.app/. Each checkpoint is one game. After a game is solved, a volunteer hands the player a physical puzzle piece before the next game starts.
+- **Project:** a timed puzzle event website for a tech fest, modelled on https://blackbox-round2.vercel.app/. Each team has its own timer running through the whole game. After a game is solved, a volunteer hands the team a physical puzzle piece before the next game starts.
+- **Structure: 3 checkpoints × (4 mini games + 1 Black Box game) = 15 games** (12 mini games, 3 Black Box games). On screen it is always called a **"checkpoint"**, never a "round".
+  - **Mini game:** a self-contained puzzle worth **50 points**.
+  - **Black Box game:** the last game of each checkpoint, a **logic puzzle from electronics**, worth **100 points**. It offers **3 hints**; each hint costs the team **25 points** (see `ctx.buyHint` in §4).
 - **Aayush (you, using Antigravity):** designs and builds **all the games**, inside `games/` only.
 - **Akash (using Claude Code):** builds the overall framework (lobby, timer, header, progress, page flow, volunteer overlay, saving progress, anti-cheat, answer checking, deployment) and integrates the games.
 
 Read these before starting any work:
-1. `BLACKBOX_ROUND2_REFERENCE.md` (repo root): how the reference site and each of its 8 checkpoints work. Use it for mechanics and ideas, but write **our own** puzzle content.
+1. `BLACKBOX_ROUND2_REFERENCE.md` (repo root): how the reference site and each of its 8 checkpoints work. Use it for mechanics and ideas, but write **our own** puzzle content. (Our structure is the one above, not the reference's 8 checkpoints.)
 2. The **"Design instructions (MANDATORY)"** section of `CLAUDE.md` (repo root): the exact colours, box/highlight styles, glows, buttons and click animations. Every game must look like the reference site. You only read these two files; never edit them.
 
 ## 2. Hard boundaries
 
 - **Only create or edit files inside `games/<game-id>/`.** Never edit files at the repo root, `games/_shared/`, or another game's folder. (One exception: create `games/_shared/theme.css` from §11 if it is missing.) If you need something changed there, write it in your game's `README.md` under "Requests for Akash" and mention it in the pull request.
 - A game must **never**:
-  - run a timer for the whole round, or render the header, progress pills, "Checkpoint N of 8" label, volunteer overlay or checkpoint-complete banner (the framework does these)
+  - run the team's overall timer, show or calculate the team's score, or render the header, progress pills, "Checkpoint N of 3 · Game M of 5" label, volunteer overlay or checkpoint-complete banner (the framework does these)
+  - decide on its own that an answer is correct. Every check goes through `ctx.checkAnswer`, which the server answers (see §4).
   - read or write `localStorage` / `sessionStorage` directly (use `ctx.progress`)
   - request or exit fullscreen, block keys, or add anti-cheat logic
   - navigate pages, change `location`, or use `history`
@@ -46,7 +50,7 @@ The framework is a **Next.js app on Vercel**. It imports your game with `import(
 - **Fonts:** don't load fonts. Space Grotesk and JetBrains Mono are loaded by the framework (and by `preview.html` for testing).
 - **No global names:** don't create global variables or `window.something`. Everything stays inside your module.
 - **Plain modern JavaScript only:** no TypeScript, JSX or React in game files.
-- **Answers are bundled for now.** `answers.js` may later be moved to the server by Akash. Never import `answers.js` from `index.js` or `content.js`; only the framework (or `preview.html`) reads it.
+- **Answers and hints are server-only.** At integration, Akash moves your `answers.js` and `hints.js` to the server; they are never sent to players' browsers. Never import them from `index.js` or `content.js`; only `preview.html` reads them, for local testing.
 
 ## 3. Folder layout
 
@@ -59,7 +63,8 @@ games/
     index.js               ← REQUIRED: exports `meta` and `mount`
     game.css               ← REQUIRED: all styles, scoped under .game-<game-id>
     content.js             ← puzzle data (cards, words, riddles, levels…)
-    answers.js             ← correct answers ONLY (kept separate so they can move to a server later)
+    answers.js             ← correct answers ONLY (moved to the server at integration)
+    hints.js               ← Black Box games only: exactly 3 hint texts (moved to the server too)
     preview.html           ← REQUIRED: standalone page to play/test the game alone
     assets/                ← images/sounds this game uses (optional)
     README.md              ← REQUIRED: see §7
@@ -76,7 +81,9 @@ import { CONTENT } from './content.js';
 
 export const meta = {
   id: 'memory-match',              // must equal the folder name
+  kind: 'mini',                    // 'mini' (50 pts) or 'blackbox' (100 pts, has hints)
   title: 'Circuit ↔ Real World',   // shown by the framework as the H1
+  answerKeys: ['pairs'],           // EVERY key you will pass to ctx.checkAnswer; the game is complete when all are solved
   estimatedMinutes: 5,
 };
 
@@ -112,17 +119,55 @@ export function mount(root, ctx) {
 | Member | What it does |
 |---|---|
 | `ctx.complete()` | Call **once** when the whole game is solved. The framework then shows the volunteer overlay and moves on. Do not show your own "you won, continue" screen. A short success message/animation before calling it is fine (keep it under ~1.5s). |
-| `ctx.checkAnswer(key, value)` | Returns `Promise<boolean>`. `key` is a name you choose (e.g. `'riddle-3'`, `'password'`). The answer for each key lives in your `answers.js`. Always `await` it; never compare answers yourself in `index.js`. |
+| `ctx.checkAnswer(key, value)` | Returns `Promise<boolean>`. `key` must be listed in `meta.answerKeys`. The answer for each key lives in your `answers.js`. The real site sends it to the **server**, which replies only correct/wrong and may refuse for a few seconds after many wrong tries (it then resolves `false`). Always `await` it; never compare answers yourself in `index.js`. Disable the submit button while waiting. |
+| `ctx.buyHint()` | **Black Box games only.** Returns `Promise<{ ok: boolean, hint?: string, index?: number, reason?: 'no-points' \| 'no-hints-left' }>`. Buys the next hint (1, 2, then 3) for 25 points; the server deducts the points and returns that hint's text. Always ask the player to confirm first with your own in-game confirm box (not `confirm()`), e.g. "Spend 25 points for hint 2?". Save bought hint texts with `ctx.progress.set` so they show again after a refresh. |
 | `ctx.progress.get()` / `ctx.progress.set(obj)` | Save and restore partial progress (e.g. which riddles are solved, current level) so a refresh does not reset the game. `obj` must be plain JSON. Call `set` after every meaningful step. |
 | `ctx.signal` | An `AbortSignal`. Pass `{ signal: ctx.signal }` to every `addEventListener`. |
 
-`answers.js` format (normalise both sides the same way, e.g. trim + uppercase):
+`answers.js` format. Text answers are normalised on both sides (trim + uppercase):
 
 ```js
 export const ANSWERS = {
   'password': 'NEXUS',
   'riddle-1': ['LED', 'LIGHT EMITTING DIODE'],   // an array = several accepted answers
 };
+```
+
+**Action-based games** (card matching, spot the difference, sequences, clicking the right part of a circuit) also use `ctx.checkAnswer`. The browser must not contain the solution, so send the player's **action** as the value and let the server decide:
+
+```js
+// card matching: ask the server whether two card ids are a pair
+const ok = await ctx.checkAnswer('pair', [cardA.id, cardB.id]);
+
+// spot the difference: send the click position as fractions of the image size (0–1)
+const ok = await ctx.checkAnswer('diff-2', { x: 0.42, y: 0.18 });
+
+// sequence: send the whole sequence the player entered
+const ok = await ctx.checkAnswer('level-1', ['red', 'blue', 'blue', 'green']);
+```
+
+Describe exactly how each action key should be judged in `answers.js` as data, e.g.:
+
+```js
+export const ANSWERS = {
+  'pair':   { type: 'pairs',  pairs: [['c1', 'c8'], ['c2', 'c5'] /* … */] },   // any listed pair is correct
+  'diff-2': { type: 'circle', x: 0.40, y: 0.20, r: 0.06 },                      // click within radius r
+  'level-1':{ type: 'exact',  value: ['red', 'blue', 'blue', 'green'] },
+};
+```
+
+Supported `type`s: `'text'` (default for plain strings/arrays), `'exact'` (deep equality), `'pairs'`, `'circle'`. If you need another type, add it under "Requests for Akash". For multi-step keys like `'pair'`, list the key once in `meta.answerKeys`; Akash's server tracks that all pairs were found.
+
+Where the game must show something that is part of the puzzle (card texts, an LED sequence to memorise), it can live in `content.js`. Just never put the **mapping to the solution** (which ids pair, where the difference is) in `content.js` or `index.js`.
+
+`hints.js` format (Black Box games only, exactly 3, from gentle to strong):
+
+```js
+export const HINTS = [
+  'Look at which inputs actually reach gate G3.',
+  'The NOT gate only affects input A.',
+  'Y = (A\' · C · D + B · C · D)\'  — now simplify it.',
+];
 ```
 
 ## 5. Design rules (summary; full spec in `CLAUDE.md`)
@@ -166,13 +211,39 @@ Then open `http://localhost:8000/games/<game-id>/preview.html`.
   <script type="module">
     import { meta, mount } from './index.js';
     import { ANSWERS } from './answers.js';
+    const HINTS = meta.kind === 'blackbox' ? (await import('./hints.js')).HINTS : [];
     const KEY = 'preview:' + meta.id;
     const norm = v => String(v).trim().toUpperCase();
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    // Local imitation of the server's judging rules (the real site checks on the server)
+    function judge(rule, value) {
+      if (rule == null) { console.warn('No answer for this key'); return false; }
+      if (typeof rule === 'string' || Array.isArray(rule)) return [].concat(rule).map(norm).includes(norm(value));
+      switch (rule.type) {
+        case 'text':   return [].concat(rule.value).map(norm).includes(norm(value));
+        case 'exact':  return same(rule.value, value);
+        case 'pairs':  return rule.pairs.some(p => same([...p].sort(), [...value].sort()));
+        case 'circle': return Math.hypot(value.x - rule.x, value.y - rule.y) <= rule.r;
+        default: console.warn('Unknown answer type', rule.type); return false;
+      }
+    }
     const ctrl = new AbortController();
+    let hintsBought = 0;
     const ctx = {
       signal: ctrl.signal,
       complete: () => { console.log('✅ COMPLETE'); alert('Game complete — ctx.complete() called'); },
-      checkAnswer: async (key, value) => [].concat(ANSWERS[key] ?? []).map(norm).includes(norm(value)),
+      checkAnswer: async (key, value) => {
+        if (!meta.answerKeys?.includes(key)) console.warn(`Key "${key}" is missing from meta.answerKeys`);
+        await new Promise(r => setTimeout(r, 150));   // imitate network delay
+        return judge(ANSWERS[key], value);
+      },
+      buyHint: async () => {
+        if (meta.kind !== 'blackbox') return { ok: false, reason: 'no-hints-left' };
+        if (hintsBought >= HINTS.length) return { ok: false, reason: 'no-hints-left' };
+        hintsBought++;
+        console.log(`💡 Hint ${hintsBought} bought (−25 points)`);
+        return { ok: true, index: hintsBought, hint: HINTS[hintsBought - 1] };
+      },
       progress: {
         get: () => JSON.parse(sessionStorage.getItem(KEY) || '{}'),
         set: obj => sessionStorage.setItem(KEY, JSON.stringify(obj)),
@@ -192,7 +263,8 @@ Before saying a game is done, test it in the browser: play it to completion, tes
 
 Keep it short:
 - **What it is:** one paragraph, plus the mechanic and the win condition.
-- **Answer keys** used with `ctx.checkAnswer` and what each one checks.
+- **Kind:** mini or Black Box, and which checkpoint (1–3) you intend it for.
+- **Answer keys** used with `ctx.checkAnswer`, what each one checks, and its answer `type`.
 - **What `ctx.progress` stores.**
 - **Penalties/timers** inside the game (e.g. "3 wrong = 15s cooldown").
 - **Hidden hints** (if any) and where they are.
@@ -236,7 +308,9 @@ Then open a **pull request** from `game/<game-id>` into `main` on GitHub. Akash 
 - [ ] Files only inside `games/<game-id>/`; folder name = `meta.id`
 - [ ] `index.js` exports `meta` and `mount(root, ctx)` and returns `{ unmount }`
 - [ ] `ctx.complete()` is called exactly once, only when fully solved
-- [ ] All answers are in `answers.js` and checked only through `ctx.checkAnswer`
+- [ ] `meta.kind` is `'mini'` or `'blackbox'`, and `meta.answerKeys` lists every key used
+- [ ] All answers are in `answers.js` and checked only through `ctx.checkAnswer`; no solution or solution mapping (pairs, coordinates, sequences) in `index.js` or `content.js`
+- [ ] Black Box only: `hints.js` has exactly 3 hints, bought via `ctx.buyHint()` with an in-game confirm, and bought hints restore after a refresh
 - [ ] Progress restores after a refresh through `ctx.progress`
 - [ ] Every listener uses `ctx.signal`; `unmount()` clears all timers
 - [ ] All CSS and keyframes are scoped/prefixed with the game id; only theme variables are used
