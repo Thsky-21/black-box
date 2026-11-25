@@ -6,6 +6,11 @@ import * as demoBlackbox from "./answers/demo-blackbox";
 import * as bbSealedGates from "./answers/bb-sealed-gates";
 import * as bbOhmSweetOhm from "./answers/bb-ohm-sweet-ohm";
 import * as bbHeartbeat from "./answers/bb-heartbeat";
+import * as miniCircuitMatch from "./answers/mini-circuit-match";
+import * as miniLedEcho from "./answers/mini-led-echo";
+import * as miniMorseRiddles from "./answers/mini-morse-riddles";
+import * as miniSignalDecode from "./answers/mini-signal-decode";
+import * as miniDeadTerminal from "./answers/mini-dead-terminal";
 
 // Server-only answers and hints for every game id used in lib/registry.ts.
 // Integrating a game: move games/<id>/answers.js (and hints.js) to
@@ -19,6 +24,11 @@ const GAMES: Record<string, ServerGame> = {
   "bb-sealed-gates": { answers: bbSealedGates.ANSWERS, hints: bbSealedGates.HINTS },
   "bb-ohm-sweet-ohm": { answers: bbOhmSweetOhm.ANSWERS, hints: bbOhmSweetOhm.HINTS },
   "bb-heartbeat": { answers: bbHeartbeat.ANSWERS, hints: bbHeartbeat.HINTS },
+  "mini-circuit-match": { answers: miniCircuitMatch.ANSWERS },
+  "mini-led-echo": { answers: miniLedEcho.ANSWERS },
+  "mini-morse-riddles": { answers: miniMorseRiddles.ANSWERS },
+  "mini-signal-decode": { answers: miniSignalDecode.ANSWERS },
+  "mini-dead-terminal": { answers: miniDeadTerminal.ANSWERS },
 };
 
 export function serverGame(id: string): ServerGame {
