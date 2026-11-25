@@ -98,3 +98,8 @@
 /* ── toast ── */
 .fw-toast { position: fixed; left: 50%; bottom: 24px; z-index: 120; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--amber); background: rgba(19, 19, 26, .96); border: 1px solid rgba(var(--amber-rgb), .45); box-shadow: 0 10px 30px rgba(0, 0, 0, .5); animation: bb-modal-scale .3s var(--ease-spring); }
 .fw-toast.is-error { color: #ff6b78; border-color: rgba(var(--red-rgb), .45); }
+
+/* ── brute-force cooldown (bb-penalty from the theme, pinned above the game) ── */
+.fw-cooldown { position: fixed; left: 50%; bottom: 24px; z-index: 110; width: calc(100% - 32px); max-width: 420px; transform: translateX(-50%); margin: 0; text-align: center; background: linear-gradient(rgba(var(--red-rgb), .14), rgba(var(--red-rgb), .14)), var(--surface); border-color: rgba(var(--red-rgb), .45); box-shadow: 0 16px 40px rgba(0, 0, 0, .55), 0 0 30px rgba(var(--red-rgb), .18); animation: bb-modal-scale .3s var(--ease-spring); }
+.fw-cooldown .bb-penalty__count { animation: bb-blink 1s steps(1) infinite; }
+.fw-cooldown__text { margin-top: 4px; font-size: 13px; color: var(--muted); }

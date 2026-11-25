@@ -1,4 +1,5 @@
 import "server-only";
+import { COOLDOWN_MS, WRONG_TRIES_BEFORE_LOCK } from "@/lib/config";
 
 // Server-side judging. Must match the rules in games/GEMINI.md §4 and the
 // judge() in the preview harness there.
@@ -53,8 +54,8 @@ export function judge(rule: AnswerRule, value: unknown): Verdict {
 
 /** Brute-force limits per rule type: `tries` wrong in a row → `cooldownMs` lockout. null = no lockout. */
 export const WRONG_LIMITS: Record<RuleKind, { tries: number; cooldownMs: number } | null> = {
-  text: { tries: 5, cooldownMs: 30_000 },
-  exact: { tries: 5, cooldownMs: 30_000 },
-  circle: { tries: 8, cooldownMs: 15_000 },
+  text: { tries: WRONG_TRIES_BEFORE_LOCK, cooldownMs: COOLDOWN_MS },
+  exact: { tries: WRONG_TRIES_BEFORE_LOCK, cooldownMs: COOLDOWN_MS },
+  circle: { tries: 8, cooldownMs: COOLDOWN_MS }, // clicking games need a few more misses
   pairs: null, // memory games need misses; guessing pairs gains little
 };

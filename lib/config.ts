@@ -22,6 +22,10 @@ export const POINTS: Record<GameKind, number> = { mini: 50, blackbox: 100 };
 /** Price of hint 1, 2, 3 in a Black Box game (exposed to games as ctx.hintCosts). */
 export const HINT_COSTS = [15, 25, 35] as const;
 
+/** Brute-force lock: this many wrong answers in a row to the same question lock it for COOLDOWN_MS. */
+export const WRONG_TRIES_BEFORE_LOCK = 5;
+export const COOLDOWN_MS = 15_000;
+
 /** Fullscreen exits and tab switches share one count; reaching this eliminates the team. */
 export const MAX_VIOLATIONS = 2;
 

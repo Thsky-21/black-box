@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { CHECKPOINTS, GAMES_PER_CHECKPOINT, HINT_COSTS } from "@/lib/config";
 import type { Slot } from "@/lib/registry";
-import { api, HttpError } from "@/lib/client/api";
+import { api, formatClock, HttpError } from "@/lib/client/api";
+import { useNow } from "./hooks";
 import { loadGame, type GameCtx, type GameMeta, type HintResult } from "@/lib/client/games";
 
 // Server replies that mean "your state changed under you": re-sync instead of showing an error.
@@ -22,6 +23,7 @@ export function GameHost({ slot, progressKey, onResync, onScore, toast }: Props)
   const rootRef = useRef<HTMLDivElement>(null);
   const [meta, setMeta] = useState<GameMeta | null>(null);
   const [failed, setFailed] = useState(false);
+  const [lockUntil, setLockUntil] = useState(0);
   const cb = useRef({ onResync, onScore, toast });
   useEffect(() => {
     cb.current = { onResync, onScore, toast };
@@ -57,7 +59,7 @@ export function GameHost({ slot, progressKey, onResync, onScore, toast }: Props)
       async checkAnswer(key, value) {
         try {
           const r = await api<{ correct: boolean; completed?: boolean; cooldownMs?: number }>("/api/answer", { slot: index, key, value });
-          if (r.cooldownMs) cb.current.toast(`⏳ Too many wrong tries. This answer is locked for ${Math.ceil(r.cooldownMs / 1000)}s.`);
+          if (r.cooldownMs && !cancelled) setLockUntil(Date.now() + r.cooldownMs);
           // If a game forgets ctx.complete(), move on anyway once the server says it is done.
           if (r.completed && !cancelled) fallback = window.setTimeout(finish, 3000);
           return r.correct === true;
@@ -135,6 +137,21 @@ export function GameHost({ slot, progressKey, onResync, onScore, toast }: Props)
         </div>
       )}
       <div ref={rootRef} className="fw-game-root" />
+      {lockUntil > 0 && <CooldownBanner until={lockUntil} />}
     </>
+  );
+}
+
+/** Red countdown shown while the server has locked an answer after too many wrong tries. */
+function CooldownBanner({ until }: { until: number }) {
+  const now = useNow(200);
+  const left = until - now;
+  if (now === 0 || left <= 0) return null;
+  return (
+    <div className="bb-penalty is-show fw-cooldown" role="status" aria-live="polite">
+      <div className="bb-penalty__title">⛔ Too many wrong answers</div>
+      <div className="bb-penalty__count">{formatClock(left)}</div>
+      <div className="fw-cooldown__text">This answer is locked. Think it through, then try again when the timer ends.</div>
+    </div>
   );
 }

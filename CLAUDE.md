@@ -2,46 +2,60 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Session handoff: current state (last updated 2026-11-25)
+## Session handoff: current state (last updated 2026-11-25, evening)
 
-Read this first when starting a new session.
+Read this first when starting a new session. Everything below is true as of the last push to `main`.
 
-**Event:** 2026-11-26, about 1 hour, 25–30 teams playing on separate computers in one venue, a leaderboard on a projector. Deadline pressure is high: the site must be built, deployed and rehearsed before the event.
+**Event:** 2026-11-26 (the day after this update), 9:45 AM – 12:30 PM, EIE Dept, DES 5th floor. 25–30 teams of 2–4 on their own laptops, a leaderboard on a projector, a 45-minute run per team. Deadline pressure is high.
 
-**Done so far**
-- Reference site analysed: `BLACKBOX_ROUND2_REFERENCE.md`. To re-read the original source, run `curl -sL https://blackbox-round2.vercel.app/ -o <scratchpad>/index.html` (one ~4,400-line HTML file).
-- Collaboration set up: Akash = framework (Claude Code), Aayush = games (Antigravity). `games/GEMINI.md` (the games contract) and `games/_shared/theme.css` are pushed to `main`. Aayush has been told to build from the latest `games/GEMINI.md`, one `game/<game-id>` branch and PR per game.
-- **Akash also builds games (decided 2026-11-25),** alongside Aayush. He does this in a **separate git worktree**, `C:/Users/User/techfest-games`, with its own Claude Code session that he guides himself, following `games/GEMINI.md`, one `game/<game-id>` branch per game. The framework session (this folder, `C:/Users/User/techfest`, branch `main`) must not switch branches or edit that worktree. Game branches from Akash are reviewed and integrated exactly like Aayush's.
-- Decided: Next.js App Router on Vercel, Upstash Redis only, no auth library, and all the rules in "Game structure & scoring", "Teams & leaderboard" and "Security rules" below.
-- **Step 1 done (2026-11-25):** Next.js 16.4 (App Router, TypeScript, ESLint, no Tailwind) scaffolded at the repo root; `app/layout.tsx` loads `games/_shared/theme.css` + Google Fonts via `<link>` (not `next/font`, so family names match the theme tokens). `@upstash/redis` and `server-only` installed. Next 16 has `cacheComponents` on and differs from older versions: check `node_modules/next/dist/docs/` before using an API (see `AGENTS.md`).
-- **Step 3 done (2026-11-25): the API.** Logic is in `server/` (all `import 'server-only'`): `store.ts` (Upstash wrapper, plus an in-memory store used automatically in dev when no Redis env vars are set), `teams.ts` (all game rules, Redis key layout documented at the top), `judge.ts`, `games.ts` + `server/answers/<id>.ts` (answers/hints), `auth.ts` (team cookie `bb_team`, admin cookie `bb_admin` = HMAC of `ADMIN_KEY`), `http.ts` (`route()` wrapper → `{ error: code }` replies). Public constants in `lib/config.ts` (incl. `EVENT` branding text) and `lib/registry.ts` (slot order; currently placeholder ids `demo-mini` ×4 + `demo-blackbox` per checkpoint; demo answers `BLACKBOX` / `NAND`). An end-to-end test (56 checks) passed against the dev server.
-  - Player routes: `POST /api/team {name}` (register, sets cookie; GET = state), `POST /api/team/rejoin {name, code}`, `GET /api/state`, `POST /api/start`, `POST /api/answer {slot,key,value}` → `{correct, completed?, cooldownMs?}`, `POST /api/hint {slot}`, `POST /api/violation {kind:"fullscreen"|"blur"}` (2.5s debounce), `POST /api/continue {slot}` (volunteer step; the next game is locked until it is called).
-  - State `phase`: `ready` → `playing` ⇄ `volunteer` → `finished`, or `timeup` / `eliminated`. Slots are 0–14; the playable slot is `completed` (only when `acked === completed`).
-  - Admin routes (cookie): `POST /api/admin/login {password}`, `/logout`, `GET /api/admin/overview` (ranked teams + activity log + registration flag, one call per poll), `GET /api/admin/export` (CSV), `POST /api/admin/action {action, teamId, ...}` with `reinstate`, `addTime {minutes}`, `adjustScore {delta}`, `skipGame` (0 points, for a broken game/device), `rejoinCode` (6 digits, 10 min, moves a team to another laptop), `resetTeam`, `deleteTeam`, `setRegistration {open}`.
-  - Brute force: text/exact 5 wrong in a row → 30s cooldown; circle 8 → 15s; pairs none.
-- **Steps 4–6 done (2026-11-25): player screens, placeholder games, admin page.** Tested in Chrome on the dev server (in-memory store): register → briefing → game → wrong/right answer → volunteer overlay → refresh restores → hint purchase (score updates live) → Black Box → checkpoint banner → warning → elimination → admin reinstate → rejoin code → projector with 23 teams. No console errors; no answers/hints in `.next/static`.
-  - Player app: `components/play/` (`PlayApp.tsx` state machine + anti-cheat, `GameHost.tsx` = the `ctx` from `games/GEMINI.md`, `Header.tsx`, `Lobby.tsx`, `Briefing.tsx`, `Overlays.tsx`, `hooks.ts`), styles `app/play.css` (`fw-` prefix). `app/page.tsx` renders it. Clock offset from `serverNow`; polls `/api/state` every 30s while playing, 5s when eliminated/time up. `ctx.progress` uses sessionStorage key `bb:p:<startedAt>:<slot>` (an admin reset starts clean).
-  - Anti-cheat: fullscreenchange / visibilitychange / window blur → `/api/violation` (server debounces); blocks F12, Ctrl+Shift+I/J/C, Ctrl+U, right-click. A refresh drops fullscreen but is not counted: a "Back to fullscreen" gate appears. Automated browser clicks cannot enter fullscreen, so test that part by hand.
-  - Admin: `/admin` → `components/admin/AdminApp.tsx`, styles `app/admin/admin.css` (`ad-`/`pj-`). Control desk (stats, eliminated alert with one-tap Reinstate, "waiting for a piece" queue, team table, Manage modal with two-tap confirm for risky actions, activity log, CSV, registration toggle) and projector view at `/admin#projector` (two columns above 12 teams; fits ~28 teams at 1080p).
-  - Placeholder games `games/demo-mini` (answer BLACKBOX) and `games/demo-blackbox` (NAND, 3 hints) are framework-owned and must be replaced before the event.
-  - **Integrating a game touches 3 files:** `lib/registry.ts` (slot order), `lib/client/games.ts` (its `game.css` import + loader line), `server/games.ts` + `server/answers/<id>.js` (answers/hints with `import 'server-only'`). The original `answers.js`/`hints.js` can stay in `games/<id>/` for `preview.html`; they are safe only because no client code imports them, so never add them to `lib/client/games.ts`.
+### Status: the framework is complete and live
+- **Live site:** https://black-box-beige-eight.vercel.app (Vercel project `black-box`, deploys automatically on every push to `main`). Player page `/`, control desk `/admin`, projector `/admin#projector`.
+- **Verified live by Akash (2026-11-25):** registration, start, placeholder game, volunteer step, warning, `/admin` and projector all work against the real Upstash database.
+- **Storage:** Upstash Redis created by Akash at console.upstash.com (not via Vercel → Storage). Vercel env vars set: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_KEY`. Supabase/Aiven are **not** used. No `.env.local` exists on this machine, so `npm run dev` uses the in-memory store (if one is ever added with the Upstash vars, local dev and tests would hit the production database).
+- **Games:** all 15 slots still use the framework's **placeholder games** (`games/demo-mini`, answer `BLACKBOX`; `games/demo-blackbox`, answer `NAND`, 3 hints). They print their own answers on screen, so **they must be replaced before the event**. No real game branch had been pushed at this update (check with `git fetch origin && git branch -r`).
 
-**Decided 2026-11-25:** timer **45 minutes** per team; hints cost **15 / 25 / 35** (in order, 75 total; exposed to games as `ctx.hintCosts`, and `games/GEMINI.md` is updated; tell Aayush); violations share **one** count (2 = eliminated, warn after the 1st); the Next.js app is **TypeScript** (games stay plain JS).
-- **Branding:** event name "Black Box" (logo `Black<span>Box</span>`), TECHFEST 2026, organised by the Dept. of Electronics & Instrumentation Engineering; tagline "Decode • Innovate • Overcome"; motto "You can't see inside, but you MUST figure it out". Teams of 2–4, open to all branches, no electronics experience needed. Prizes ₹5000 / ₹3000 / ₹2000. Akash said "design the things yourself" for lobby/finish copy. Never say "round" on screen.
-- **Admin page:** Akash said "make it convenient for handling things under event stress". Plan: password login, big projector leaderboard view (toggle) plus an operator view with per-team action buttons (confirm before destructive ones), live activity log, CSV export, registration toggle.
-- **Step 2 done (2026-11-25): deployed + Redis.** Akash deployed the site on Vercel and created an **Upstash** Redis database himself (console.upstash.com, not Vercel → Storage). He set `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` and `ADMIN_KEY` in the Vercel env vars. He briefly considered Aiven (TCP `rediss://`, which the Upstash REST client cannot use) and chose Upstash, so no other Redis backend exists. Supabase is **not** used. Production throws a clear error if the Redis vars are missing. Not yet verified: the API against the real Upstash database (the 56-check test ran on the in-memory store). The production URL is not recorded here yet.
+### What to do next (in order)
+1. **Integrate real games** as `game/<id>` branches arrive from Aayush or from Akash's games worktree. For each: review (see "Reviewing a game branch" in Commands), merge, then wire it in (3 files, see "Integrating a game" below), build, test locally, push, and check it on the live site.
+2. **Remove placeholders** once all 15 slots have real games (keep the demo folders only while some slot is still unfilled).
+3. **Rehearsal** with several laptops and a phone hotspot: fullscreen start (only testable by hand), Alt+Tab warning → elimination → reinstate from `/admin`, rejoin code on a second laptop, projector on the real projector, CSV export.
+4. **Before doors open:** delete all test teams from `/admin` (Manage → Danger zone → Delete team), make sure registration is open, open the Upstash dashboard as a fallback view, give volunteers the paper log.
 
-**Next steps (planned order)**
-1. Push, then verify the deployed site against Upstash: register a test team, play a placeholder game, check `/admin`, then delete the test team.
-2. Integrate real games as their `game/<id>` branches arrive (Aayush + Akash's worktree), replacing the placeholders slot by slot.
-3. Rehearse with several laptops and a phone hotspot: fullscreen, tab-switch warning, elimination + reinstate, rejoin code, projector.
+### Decisions made (final unless Akash changes them)
+- Timer **45 min** per team, server-enforced. Hints **15 / 25 / 35** pts in order (games read `ctx.hintCosts`; `ctx.buyHint()` also returns `cost`). Fullscreen exits and tab switches share **one** violation count: warn on the 1st, **eliminate on the 2nd**; only an admin can reinstate (resets violations to 0).
+- Brute force: **5 wrong answers in a row** to the same text/exact question lock that question for **15 s**; click (`circle`) answers lock after 8 misses; card `pairs` never lock. The player sees a red countdown banner. Values: `WRONG_TRIES_BEFORE_LOCK`, `COOLDOWN_MS` in `lib/config.ts`.
+- The app is **TypeScript**; games stay plain JS. Branding text lives in `EVENT` in `lib/config.ts`: "Black Box", TECHFEST 2026, Dept. of Electronics & Instrumentation Engineering, tagline "Decode • Innovate • Overcome", motto "You can't see inside, but you MUST figure it out". Prizes ₹5000 / ₹3000 / ₹2000; teams of 2–4, open to all branches. Akash said "design the things yourself" for screen copy. Never say "round" on screen.
+- Admin page brief: "make it convenient for handling things under event stress" (built, see below).
+- **Akash builds games too**, alongside Aayush, in a separate git worktree `C:/Users/User/techfest-games` with its own Claude Code session that he guides himself (following `games/GEMINI.md`, one `game/<id>` branch per game). The framework session (this folder, branch `main`) must never switch branches here or edit that worktree. Aayush must be told about the hint-price change (15/25/35, `ctx.hintCosts`) if Akash has not done so yet.
 
-**How Akash likes to work**
-- Ask him the design questions before building. He guides decisions and answers them in batches.
-- Commit or push only when he asks. He sometimes pushes himself.
-- Explain trade-offs plainly and recommend one option. Keep the setup simple; he rejected extra complexity (no Supabase, no Clerk).
+### How it is built
+- **Server (`server/`, all `import 'server-only'`):** `store.ts` (Upstash REST client with `automaticDeserialization: false`, so replies are raw Redis values: HGETALL comes back as a flat `[field, value, …]` array, handled by `strRecord()`; plus an in-memory store used automatically in dev when no Redis env vars are set), `teams.ts` (all game rules; Redis key layout documented at its top; idempotency via HSETNX/SADD), `judge.ts` (answer types `text`/`exact`/`pairs`/`circle`, lock limits), `games.ts` + `server/answers/<id>.ts|js` (answers + hints), `auth.ts` (team cookie `bb_team`; admin cookie `bb_admin` = HMAC of `ADMIN_KEY`; admin login rate-limited per IP), `http.ts` (`route()` wrapper → `{ error: code }`; it calls `unstable_rethrow` so Next's internal signals are not swallowed).
+- **Player routes:** `POST /api/team {name}` (register, sets cookie; GET = state), `POST /api/team/rejoin {name, code}`, `GET /api/state`, `POST /api/start`, `POST /api/answer {slot,key,value}` → `{correct, completed?, cooldownMs?}`, `POST /api/hint {slot}`, `POST /api/violation {kind:"fullscreen"|"blur"}` (2.5 s server debounce), `POST /api/continue {slot}` (volunteer step; the next game stays locked until it is called). All POSTs require `Content-Type: application/json`.
+- **Admin routes (admin cookie):** `POST /api/admin/login {password}`, `/logout`, `GET /api/admin/overview` (ranked teams + activity log + registration flag in one poll), `GET /api/admin/export` (CSV), `POST /api/admin/action {action, teamId, …}`: `reinstate`, `addTime {minutes}`, `adjustScore {delta}`, `skipGame` (completes the current game with 0 pts), `rejoinCode` (6 digits, 10 min, single use; moves a team to another laptop), `resetTeam`, `deleteTeam`, `setRegistration {open}`.
+- **State `phase`:** `ready` → `playing` ⇄ `volunteer` → `finished`, or `timeup` / `eliminated`. Slots are 0–14; the playable slot is `completed`, and only when `acked === completed`.
+- **Shared/public code (`lib/`):** `config.ts` (all event constants), `registry.ts` (slot order: checkpoint → 5 game ids; game 5 of each checkpoint is the Black Box game), `client/api.ts` (fetch helper, `PlayerState` type), `client/games.ts` (**explicit static map** of game loaders plus each game's `game.css` import; never use a template-string `import()`, which would bundle `answers.js`).
+- **Player app (`components/play/`, styles `app/play.css`, `fw-` prefix):** `PlayApp.tsx` (state machine + anti-cheat listeners), `GameHost.tsx` (the `ctx` from `games/GEMINI.md`; cooldown banner), `Header.tsx` (timer synced via the `serverNow` offset, score, 15 progress pills), `Lobby.tsx` (register / rejoin, `CircuitArt` SVG), `Briefing.tsx` (rules + "Enter fullscreen & Start"), `Overlays.tsx` (volunteer + checkpoint banner, fullscreen gate/warning, time up, eliminated, finish), `hooks.ts` (`useNow` via `useSyncExternalStore`, because Next 16 refuses `Date.now()` during prerender). Polls `/api/state` every 30 s while playing, every 5 s when eliminated / time up. `ctx.progress` = sessionStorage key `bb:p:<startedAt>:<slot>`. A refresh drops fullscreen but is not a violation (a "Back to fullscreen" gate appears). Blocks F12, Ctrl+Shift+I/J/C, Ctrl+U and right-click.
+- **Admin app (`components/admin/AdminApp.tsx`, styles `app/admin/admin.css`, `ad-`/`pj-` prefixes):** control desk (stats, red eliminated alert with one-tap Reinstate, teal "waiting for a puzzle piece" queue, searchable team table, Manage modal with ±time / score fix / skip game / rejoin code / reset / delete, two-tap confirm on risky buttons, activity log, CSV, registration toggle, "CONNECTION LOST" indicator). Projector at `/admin#projector`: two columns above 12 teams, fits ~28 teams at 1080p.
 
-**Environment notes:** Windows machine; `gh` CLI is not logged in, but `git push` to `origin` works (credential manager). The GitHub repo is private. Aayush's name is spelled "Aayush" in the docs; this has not been confirmed.
+### Integrating a game (3 files + review)
+1. `lib/registry.ts`: put the game id in its checkpoint/slot (`kind` comes from the position: game 5 = Black Box).
+2. `lib/client/games.ts`: add `import "@/games/<id>/game.css";` and a loader line `"<id>": () => import("@/games/<id>/index.js"),`.
+3. `server/games.ts`: copy `games/<id>/answers.js` (and `hints.js`) to `server/answers/<id>.js`, add `import "server-only";` at its top, import it and register `{ answers, hints }`. Every key in `ANSWERS` must be solved for the game to complete, so the keys must match the game's `meta.answerKeys`.
+
+The originals may stay in `games/<id>/` for `preview.html`; they are safe only because no client code imports them. After `npm run build`, confirm that no answer or hint text appears in `.next/static` (for example `grep -rl "<a distinctive hint phrase>" .next/static` must print nothing).
+
+### Lessons from this session
+- The in-memory dev store returns objects, while Upstash in raw mode returns arrays: that bug only showed up live. Keep `strRecord()` tolerant, and verify on the live site after any `server/store.ts` change.
+- Next 16.4 differs from older versions (`cacheComponents` is on): read `node_modules/next/dist/docs/` before using an API. `Date.now()` or random values during a client component's render break the prerender; use `useNow()`.
+- Browser automation cannot enter fullscreen (no trusted user gesture). To test the game area with Chrome automation, inject `[role=alertdialog]{display:none!important}` to hide the fullscreen gate.
+- `TaskStop` on a background `npx next dev` can leave the Node server running. Free the port in PowerShell: `Get-NetTCPConnection -LocalPort 3123 -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`.
+- Long Bash heredocs sometimes fail in this harness, and Python strings break on Windows paths (`\U`): write files with the Write/Edit tools instead.
+
+### How Akash likes to work
+- Ask him design questions before building; he answers in batches. Explain trade-offs plainly and recommend one option. Keep things simple (he rejected Supabase, Clerk and extra services).
+- **Commit or push only when he asks** (he usually says "push to main"). Work directly on `main` in this folder.
+- He tests on the live site himself and pastes Vercel log lines when something breaks.
+
+**Environment notes:** Windows 11; Git Bash and PowerShell are available. The `gh` CLI is not logged in, but `git push origin main` works (credential manager). The GitHub repo (`Thsky-21/black-box`) is private. Node 24, npm 11. The spelling of Aayush's name is not confirmed.
 
 ## Project status
 
@@ -51,11 +65,12 @@ See the session handoff above for what is built. Besides the Next.js app (`app/`
 - `CLAUDE.md` (this file): rules for Akash / Claude Code
 - `games/GEMINI.md`: rules for Aayush / Antigravity (the games contract)
 - `games/_shared/theme.css`: shared design tokens, `bb-` classes and `bb-` animations (same content as `games/GEMINI.md` §11)
-- `games/<game-id>/`: one folder per game, added by Aayush through pull requests (none yet)
+- `games/<game-id>/`: one folder per game, added through `game/<id>` branches by Aayush or Akash's games worktree. Currently only the framework's placeholders `demo-mini` and `demo-blackbox`
+- `scripts/api-test.mjs`: 56-check end-to-end API test (local dev server only; see Commands)
 
 Remote: `origin` → https://github.com/Thsky-21/black-box.git, default branch `main`.
 
-**Stack (decided):** Next.js (App Router) deployed on Vercel. Route handlers under `app/api/` provide the team, checkpoint and leaderboard APIs, with **Upstash Redis** for storage (no other database, no auth library). Games stay as plain ES modules in the root `games/` folder. The framework loads them on the client with a dynamic `import()` and calls `mount(root, ctx)` (see `games/GEMINI.md`). Do not convert games into React components. Add the Next.js build/run commands below once the app is scaffolded.
+**Stack (decided):** Next.js (App Router) deployed on Vercel. Route handlers under `app/api/` provide the team, checkpoint and leaderboard APIs, with **Upstash Redis** for storage (no other database, no auth library). Games stay as plain ES modules in the root `games/` folder. The framework loads them on the client with a dynamic `import()` and calls `mount(root, ctx)` (see `games/GEMINI.md`). Do not convert games into React components.
 
 ## Game structure & scoring (decided; replaces the reference's 8 checkpoints)
 
@@ -70,7 +85,7 @@ Remote: `origin` → https://github.com/Thsky-21/black-box.git, default branch `
 
 ## Teams & leaderboard (decided)
 
-- **Storage: Upstash Redis only** (free tier, provisioned through Vercel → Storage). Do not add Supabase or any other database. Expected load is 25–30 teams for one hour, well under 10k Redis commands, which is a tiny fraction of the 500k/month free tier.
+- **Storage: Upstash Redis only** (free tier, created at console.upstash.com). Do not add Supabase or any other database. Expected event load is roughly 30–60k commands in total (players poll every 30 s; each open admin/projector page polls every 5 s at ~35 commands per poll for 30 teams), a small fraction of the 500k/month free tier. Avoid leaving many admin tabs open.
 - **No auth library.** Each team enters a team name in the lobby. The server rejects duplicate names and sets a random team token in an httpOnly cookie (see Security).
 - **Admin access = one shared password** in the `ADMIN_KEY` env var. It protects the leaderboard API, the admin actions (e.g. undo elimination) and the `/admin` projector page. The projector page polls the leaderboard every ~5s.
 - **The server records times itself** (never trust client timestamps). Writes must be atomic Redis operations and idempotent: completing the same game twice, or buying the same hint twice, must not double-count.
@@ -82,7 +97,7 @@ Anything sent to the browser can be read by a player, so correctness must never 
 1. **Answers live only on the server**, in server-only modules (e.g. `server/answers/<game-id>.js`) guarded with `import 'server-only'`. During integration, move each game's `answers.js` there; it must never be imported by client code or end up in a client bundle. Black Box hint texts are treated the same way. Keep the GitHub repo **private**.
 2. **The server checks every answer.** `ctx.checkAnswer(key, value)` calls `POST /api/answer`. The server normalises the input (trim, case) and replies only `{ correct: boolean }`, never the answer and never "how close".
 3. **Only the server awards points.** A game is marked complete only when the server has seen all of its answer keys solved correctly. The client never tells the server "I finished" or "I scored".
-4. **Brute-force protection:** limit attempts per team per answer key (e.g. a 30s cooldown after 5 wrong tries in a row), stored in Redis.
+4. **Brute-force protection:** limit attempts per team per answer key (a 15s lock after 5 wrong tries in a row), stored in Redis.
 5. **Timer and elimination are server-enforced.** The server stores each team's start time and rejects answers after the deadline. Violations are reported to the server, which counts them and sets the eliminated flag; an eliminated team's requests are refused until an admin undoes it.
 6. **Team identity = random token in an httpOnly, Secure, SameSite cookie**, set by the server after the team-name step. Scripts on the page can't read it, and it survives an accidental tab close.
 7. **The admin password stays server-side**: `ADMIN_KEY` env var, never `NEXT_PUBLIC_*`, compared on the server with a constant-time check, login attempts rate-limited, HTTPS only (Vercel default).
@@ -97,9 +112,14 @@ Event reliability requirements: deploy and rehearse with several devices the day
 ## Commands
 
 ```bash
-npm run dev      # framework dev server, http://localhost:3000
+npm run dev      # framework dev server, http://localhost:3000 (in-memory store when no Upstash env vars)
 npm run build    # production build (also type-checks)
 npm run lint
+npx tsc --noEmit # type-check only
+
+# /admin locally needs ADMIN_KEY. The API test needs a local server with the in-memory store:
+ADMIN_KEY=test-admin-key-123 npx next dev -p 3123
+node scripts/api-test.mjs http://localhost:3123     # 56 checks; refuses non-local URLs
 ```
 
 Games are also tested on their own with a static server (they are plain ES modules, which need a server). Run it from the repo root:
@@ -109,13 +129,14 @@ python -m http.server 8000      # or: npx serve .
 # play one game on its own:  http://localhost:8000/games/<game-id>/preview.html
 ```
 
-Reviewing a game pull request from Aayush (`gh` is not logged in on this machine, so use plain git):
+Reviewing a game branch from Aayush or Akash's worktree (`gh` is not logged in, so use plain git; stay on `main` in this folder):
 
 ```bash
 git fetch origin
-git checkout game/<game-id>               # try it locally with the server above
-git diff --stat main...game/<game-id>     # must only touch games/<game-id>/
-git checkout main && git merge --no-ff game/<game-id> && git push origin main
+git diff --stat main...origin/game/<game-id>    # must only touch games/<game-id>/
+git diff main...origin/game/<game-id>           # read it against the games/GEMINI.md §9 checklist
+git merge --no-ff origin/game/<game-id>         # on main; then wire it in (3 files), build, test locally
+git push origin main                            # only when Akash asks
 ```
 
 ## Team & ownership (collaborative project)
@@ -128,7 +149,7 @@ Two people work on this repo with different AI tools. Respect the ownership boun
 | **Aayush** | Antigravity (Gemini), guided by `games/GEMINI.md` | Everything inside `games/<game-id>/`: each game's mechanics, content, game-specific CSS and its standalone preview | The app shell, `games/_shared/`, other root files |
 
 - **`games/GEMINI.md` is the contract with the games side.** It defines the folder layout, the `mount(root, ctx)` game interface, the CSS scoping rules and the git workflow Aayush follows. If the framework's needs change (e.g. a new `ctx` method), update `games/GEMINI.md` in the same commit and tell Aayush, so both sides stay in sync.
-- **Integrating a game:** Aayush opens a pull request from a `game/<game-id>` branch. Review it against the `games/GEMINI.md` checklist (only touches its own folder, exports `meta` + `mount`, CSS scoped under `.game-<id>`, answers in `answers.js`, calls `ctx.complete()` exactly once). Then add it to the framework's game registry, which fixes its checkpoint order.
+- **Integrating a game:** Aayush opens a pull request from a `game/<game-id>` branch. Review it against the `games/GEMINI.md` checklist (only touches its own folder, exports `meta` + `mount`, CSS scoped under `.game-<id>`, answers in `answers.js`, calls `ctx.complete()` exactly once). Then wire it in with the 3-file steps under "Integrating a game" in the session handoff, which also fixes its checkpoint order.
 - **The framework provides, games never do:** the "Checkpoint N of 3 · Game M of 5" label and H1 (from the game's `meta`), the timer, progress pills, volunteer overlay, checkpoint-complete banner, `sessionStorage` access, fullscreen/anti-cheat, and navigation between checkpoints.
 - **The shared theme is defined in `games/GEMINI.md` §11** and lives at `games/_shared/theme.css`; it provides the design tokens, `bb-` utility classes and `bb-` keyframes. The framework should load the same file rather than duplicate the tokens. If you change the theme, update `games/GEMINI.md` §11 and `theme.css` together.
 - The framework must implement the `ctx` object exactly as specified in `games/GEMINI.md`, including cleanup through `ctx.signal` and calling the returned `unmount()` when leaving a game.
@@ -255,7 +276,7 @@ Use springy easing `cubic-bezier(.34,1.56,.64,1)` for things that pop in, and `c
 
 ## Proposed improvements over the reference
 
-These come from the reference doc's suggestions section. They are proposals, not settled decisions, so confirm with the user before committing to them:
+These came from the reference doc's suggestions section. Server-side answer checking and team names with a leaderboard are now **implemented**; the volunteer PIN was **rejected** (teams click Continue themselves). The rest still apply:
 
 - Check answers on a server (e.g. Vercel serverless functions), not in client JS where they can be read.
 - Add team name/ID entry in the lobby and record completion times for a leaderboard.
