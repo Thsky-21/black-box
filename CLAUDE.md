@@ -4,9 +4,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-This repo is at the very beginning: no application code, build tooling, or tests exist yet. Currently the only content is docs: `BLACKBOX_ROUND2_REFERENCE.md`, this file, and `GEMINI.md`. When a stack and tooling are chosen, add the build/run/test commands here.
+Early stage: the framework (app shell) has not been started, and no build tooling or tests exist yet. What is in the repo:
 
-- Remote: `origin` → https://github.com/Thsky-21/black-box.git, default branch `main`.
+- `BLACKBOX_ROUND2_REFERENCE.md`: design spec extracted from the reference site
+- `CLAUDE.md` (this file): rules for Akash / Claude Code
+- `GEMINI.md`: rules for Aayush / Antigravity (the games contract)
+- `games/_shared/theme.css`: shared design tokens, `bb-` classes and `bb-` animations (same content as `GEMINI.md` §11)
+- `games/<game-id>/`: one folder per game, added by Aayush through pull requests (none yet)
+
+Remote: `origin` → https://github.com/Thsky-21/black-box.git, default branch `main`. When a stack is chosen for the framework, add its build/run/test commands below.
+
+## Commands
+
+The site is plain HTML/CSS/ES-module JavaScript with no build step. ES modules need a local server, so run it from the repo root:
+
+```bash
+python -m http.server 8000      # or: npx serve .
+# play one game on its own:  http://localhost:8000/games/<game-id>/preview.html
+```
+
+Reviewing a game pull request from Aayush (`gh` is not logged in on this machine, so use plain git):
+
+```bash
+git fetch origin
+git checkout game/<game-id>               # try it locally with the server above
+git diff --stat main...game/<game-id>     # must only touch games/<game-id>/
+git checkout main && git merge --no-ff game/<game-id> && git push origin main
+```
 
 ## Team & ownership (collaborative project)
 
@@ -14,7 +38,7 @@ Two people work on this repo with different AI tools. Respect the ownership boun
 
 | Person | Tool | Owns | Does not touch |
 |---|---|---|---|
-| **Akash** | Claude Code (this file) | Everything outside `games/<game-id>/`: the app shell, lobby, header/timer/progress pills, page state machine, `gameState` persistence, volunteer overlay, anti-cheat, answer checking, deployment, and `games/_shared/` (theme + dev harness) | The inside of a game folder, except for small integration fixes agreed with Aayush |
+| **Akash** | Claude Code (this file) | Everything outside `games/<game-id>/`: the app shell, lobby, header/timer/progress pills, page state machine, `gameState` persistence, volunteer overlay, anti-cheat, answer checking, deployment, and `games/_shared/` (the shared theme) | The inside of a game folder, except for small integration fixes agreed with Aayush |
 | **Aayush** | Antigravity (Gemini), guided by `GEMINI.md` | Everything inside `games/<game-id>/`: each game's mechanics, content, game-specific CSS and its standalone preview | The app shell, `games/_shared/`, other root files |
 
 - **`GEMINI.md` is the contract with the games side.** It defines the folder layout, the `mount(root, ctx)` game interface, the CSS scoping rules and the git workflow Aayush follows. If the framework's needs change (e.g. a new `ctx` method), update `GEMINI.md` in the same commit and tell Aayush, so both sides stay in sync.
@@ -38,7 +62,7 @@ Build a timed, multi-checkpoint puzzle event website for a tech fest, modelled o
 The overall design and theme of the site must be **the same as the reference site**: the same colours, the same coloured outlines and glows around boxes, the same hover and click animations, and the same feedback effects. Puzzle content and branding text should be our own, but the look and feel should match. When building any new screen or component, reuse the patterns below. Do not invent a new visual style.
 
 ### Theme & colours
-Dark theme only. Define these as CSS custom properties on `:root` and use the variables everywhere; never hard-code a new palette.
+Dark theme only. These tokens are already defined on `:root` in `games/_shared/theme.css`. The framework must load that file and use its variables (and its `bb-` classes and animations) everywhere. Never hard-code a new palette or redefine the tokens.
 
 ```css
 --bg:#0a0a0f; --surface:#13131a; --card:#1a1a24; --border:#2a2a3a;
