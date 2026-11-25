@@ -2,7 +2,7 @@
 import "@/app/play.css";
 import "@/app/admin/admin.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { EVENT } from "@/lib/config";
+import { EVENT, TOTAL_SLOTS } from "@/lib/config";
 import { api, formatClock, HttpError, type Phase } from "@/lib/client/api";
 import { useNow } from "@/components/play/hooks";
 import { CircuitArt } from "@/components/play/Lobby";
@@ -149,7 +149,7 @@ function TeamModal({ team, now, onClose, act }: { team: TeamRow; now: number; on
           <div><b>#{team.rank}</b><span>Rank</span></div>
           <div><b>{team.score}</b><span>Points</span></div>
           <div><b className={left.cls}>{left.text}</b><span>Time left</span></div>
-          <div><b>{team.completed}/15</b><span>Games done</span></div>
+          <div><b>{team.completed}/{TOTAL_SLOTS}</b><span>Games done</span></div>
           <div><b>CP{team.checkpoint} · G{team.game}</b><span>Current</span></div>
           <div><b>{team.violations} · {team.hintsUsed}</b><span>Viol. · Hints</span></div>
         </div>
@@ -241,7 +241,7 @@ function Projector({ data, now, onExit }: { data: Overview; now: number; onExit:
                 <div className="pj-name">{t.name}{icon && <small>{icon}</small>}</div>
                 <div className="pj-prog">
                   <div className="pj-bar"><div style={{ width: `${pct}%` }} /></div>
-                  <small>{t.phase === "finished" ? "ALL 15 SOLVED" : `CP${t.checkpoint} · ${t.completed}/${data.totalSlots}`}</small>
+                  <small>{t.phase === "finished" ? `ALL ${data.totalSlots} SOLVED` : `CP${t.checkpoint} · ${t.completed}/${data.totalSlots}`}</small>
                 </div>
                 <div className="pj-score">{t.score}</div>
               </div>
@@ -397,7 +397,7 @@ export default function AdminApp() {
                       <td>
                         <div className="ad-prog">
                           <div className="ad-prog__bar"><div className="ad-prog__fill" style={{ width: `${(t.completed / data.totalSlots) * 100}%` }} /></div>
-                          <small>{t.phase === "finished" ? "15/15" : `CP${t.checkpoint}·G${t.game}`}</small>
+                          <small>{t.phase === "finished" ? `${data.totalSlots}/${data.totalSlots}` : `CP${t.checkpoint}·G${t.game}`}</small>
                         </div>
                       </td>
                       <td className={`is-num ${left.cls}`}>{left.text}</td>

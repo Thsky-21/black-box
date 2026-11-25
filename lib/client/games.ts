@@ -10,6 +10,8 @@ import "@/games/demo-blackbox/game.css";
 import "@/games/bb-sealed-gates/game.css";
 import "@/games/bb-ohm-sweet-ohm/game.css";
 import "@/games/bb-heartbeat/game.css";
+import "@/games/bb-silent-led/game.css";
+import "@/games/bb-final-transmission/game.css";
 import "@/games/01-server-routing/game.css";
 import "@/games/02-data-escape/game.css";
 import "@/games/03-laser-bounce/game.css";
@@ -51,6 +53,8 @@ const LOADERS: Record<string, () => Promise<unknown>> = {
   "bb-sealed-gates": () => import("@/games/bb-sealed-gates/index.js"),
   "bb-ohm-sweet-ohm": () => import("@/games/bb-ohm-sweet-ohm/index.js"),
   "bb-heartbeat": () => import("@/games/bb-heartbeat/index.js"),
+  "bb-silent-led": () => import("@/games/bb-silent-led/index.js"),
+  "bb-final-transmission": () => import("@/games/bb-final-transmission/index.js"),
   "01-server-routing": () => import("@/games/01-server-routing/index.js"),
   "02-data-escape": () => import("@/games/02-data-escape/index.js"),
   "03-laser-bounce": () => import("@/games/03-laser-bounce/index.js"),

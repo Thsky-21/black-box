@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { CHECKPOINTS, GAMES_PER_CHECKPOINT } from "@/lib/config";
+import { CHECKPOINT_SIZES, SLOTS } from "@/lib/registry";
 import { formatClock, type PlayerState } from "@/lib/client/api";
 import { useNow } from "./hooks";
 
@@ -33,12 +33,12 @@ export function Header({ st, offset, onExpire }: { st: PlayerState; offset: numb
         <div className="fw-team">Team <strong>{st.name}</strong></div>
         <div className="fw-score" aria-label="Score">{st.score} pts</div>
         <div className="fw-pills" aria-label={`${st.completed} of ${st.totalSlots} games done`}>
-          {Array.from({ length: CHECKPOINTS }, (_, c) => (
+          {CHECKPOINT_SIZES.map((_, c) => (
             <div className="fw-pill-group" key={c}>
-              {Array.from({ length: GAMES_PER_CHECKPOINT }, (_, g) => {
-                const i = c * GAMES_PER_CHECKPOINT + g;
+              {SLOTS.filter((s) => s.checkpoint === c + 1).map((s) => {
+                const i = s.slot;
                 const state = i < st.completed ? "is-done" : i === st.completed && st.phase === "playing" ? "is-active" : "";
-                return <div key={g} className={`fw-pill ${state} ${g === GAMES_PER_CHECKPOINT - 1 ? "is-bb" : ""}`} />;
+                return <div key={i} className={`fw-pill ${state} ${s.kind === "blackbox" ? "is-bb" : ""}`} />;
               })}
             </div>
           ))}

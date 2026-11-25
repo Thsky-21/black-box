@@ -6,6 +6,8 @@ import * as demoBlackbox from "./answers/demo-blackbox";
 import * as bbSealedGates from "./answers/bb-sealed-gates";
 import * as bbOhmSweetOhm from "./answers/bb-ohm-sweet-ohm";
 import * as bbHeartbeat from "./answers/bb-heartbeat";
+import * as bbSilentLed from "./answers/bb-silent-led";
+import * as bbFinalTransmission from "./answers/bb-final-transmission";
 import * as serverRouting from "./answers/01-server-routing";
 import * as dataEscape from "./answers/02-data-escape";
 import * as laserBounce from "./answers/03-laser-bounce";
@@ -29,6 +31,8 @@ const GAMES: Record<string, ServerGame> = {
   "bb-sealed-gates": { answers: bbSealedGates.ANSWERS, hints: bbSealedGates.HINTS },
   "bb-ohm-sweet-ohm": { answers: bbOhmSweetOhm.ANSWERS, hints: bbOhmSweetOhm.HINTS },
   "bb-heartbeat": { answers: bbHeartbeat.ANSWERS, hints: bbHeartbeat.HINTS },
+  "bb-silent-led": { answers: bbSilentLed.ANSWERS, hints: bbSilentLed.HINTS },
+  "bb-final-transmission": { answers: bbFinalTransmission.ANSWERS, hints: bbFinalTransmission.HINTS },
   "01-server-routing": { answers: serverRouting.ANSWERS },
   "02-data-escape": { answers: dataEscape.ANSWERS },
   "03-laser-bounce": { answers: laserBounce.ANSWERS },

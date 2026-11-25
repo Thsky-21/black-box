@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CHECKPOINTS, GAMES_PER_CHECKPOINT, HINT_COSTS } from "@/lib/config";
+import { CHECKPOINTS, HINT_COSTS } from "@/lib/config";
 import type { Slot } from "@/lib/registry";
 import { api, formatClock, HttpError, type PlayerState } from "@/lib/client/api";
 import { useNow } from "./hooks";
@@ -67,9 +67,10 @@ export function GameHost({ slot, progressKey, onResync, onState, onScore, toast 
           if (r.cooldownMs && !cancelled) setLockUntil(Date.now() + r.cooldownMs);
           if (r.completed && !cancelled) {
             solvedState = r.state ?? null;
-            // Games call ctx.complete() after a ~1 s success animation; if one is slower
+            // Games call ctx.complete() after their success animation (Final Transmission's
+            // finale takes ~5 s); if one is much slower
             // or forgets, show the Solved box anyway.
-            fallback = window.setTimeout(finish, 1500);
+            fallback = window.setTimeout(finish, 8000);
           }
           return r.correct === true;
         } catch (e) {
@@ -135,7 +136,7 @@ export function GameHost({ slot, progressKey, onResync, onState, onScore, toast 
     <>
       <div className="fw-game-head">
         <div className="bb-label">
-          Checkpoint {slot.checkpoint} of {CHECKPOINTS} · Game {slot.game} of {GAMES_PER_CHECKPOINT}
+          Checkpoint {slot.checkpoint} of {CHECKPOINTS} · Game {slot.game} of {slot.of}
           {slot.kind === "blackbox" && <span className="fw-bb-tag"> · Black Box</span>}
         </div>
         <h1 className="fw-h1">{meta?.title ?? " "}</h1>

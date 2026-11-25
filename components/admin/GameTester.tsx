@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { CHECKPOINTS, GAMES_PER_CHECKPOINT, HINT_COSTS } from "@/lib/config";
+import { CHECKPOINTS, HINT_COSTS } from "@/lib/config";
 import { SLOTS, type Slot } from "@/lib/registry";
 import { api } from "@/lib/client/api";
 import { loadGame, type GameCtx, type HintResult } from "@/lib/client/games";
@@ -140,7 +140,7 @@ function Sandbox({ slot, title, onBack, onExit }: { slot: Slot; title?: string; 
       <main className="bb-main">
         <div className="fw-game-head">
           <div className="bb-label">
-            Checkpoint {slot.checkpoint} of {CHECKPOINTS} · Game {slot.game} of {GAMES_PER_CHECKPOINT}
+            Checkpoint {slot.checkpoint} of {CHECKPOINTS} · Game {slot.game} of {slot.of}
             {slot.kind === "blackbox" && <span className="fw-bb-tag"> · Black Box</span>}
           </div>
           <h1 className="fw-h1">{title ?? " "}</h1>

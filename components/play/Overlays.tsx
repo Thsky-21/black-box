@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CHECKPOINTS, GAMES_PER_CHECKPOINT } from "@/lib/config";
+import { CHECKPOINTS } from "@/lib/config";
 import { SLOTS } from "@/lib/registry";
 import { api, formatClock, type PlayerState } from "@/lib/client/api";
 import { enterFullscreen } from "./hooks";
@@ -20,7 +20,7 @@ function Stats({ items }: { items: [string, string | number][] }) {
 export function SolvedOverlay({ st, onContinued, onResync }: { st: PlayerState; onContinued: (s: PlayerState) => void; onResync: () => void }) {
   const [busy, setBusy] = useState(false);
   const done = SLOTS[st.acked];
-  const cpEnd = done.game === GAMES_PER_CHECKPOINT;
+  const cpEnd = done.game === done.of;
   const last = st.acked === st.totalSlots - 1;
 
   async function next() {
