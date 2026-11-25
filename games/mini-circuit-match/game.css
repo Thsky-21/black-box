@@ -42,22 +42,36 @@
   transition: border-color .2s, box-shadow .2s;
 }
 
-/* face-down: every card looks the same */
-.game-mini-circuit-match .cm-face--down {
-  justify-content: center; gap: 8px;
-  background: var(--card); border: 2px solid var(--border);
+/* face-down: the colour shows the side (purple = circuit, teal = system); the text stays hidden */
+.game-mini-circuit-match .cm-face--down { justify-content: center; gap: 8px; }
+.game-mini-circuit-match .cm-card--circuit .cm-face--down {
+  background: linear-gradient(rgba(var(--purple-rgb), .14), rgba(var(--purple-rgb), .14)), var(--card);
+  border: 2px solid rgba(var(--purple-rgb), .55);
 }
-.game-mini-circuit-match .cm-card:not(.is-up):hover .cm-face--down,
-.game-mini-circuit-match .cm-card:not(.is-up):focus-visible .cm-face--down {
-  border-color: var(--purple-light); box-shadow: 0 0 0 3px rgba(var(--purple-rgb), .22);
+.game-mini-circuit-match .cm-card--system .cm-face--down {
+  background: linear-gradient(rgba(var(--teal-rgb), .12), rgba(var(--teal-rgb), .12)), var(--card);
+  border: 2px solid rgba(var(--teal-rgb), .50);
 }
-.game-mini-circuit-match .cm-board.is-locked .cm-card:not(.is-up):hover .cm-face--down { border-color: var(--border); box-shadow: none; }
+.game-mini-circuit-match .cm-card--circuit:not(.is-up):hover .cm-face--down,
+.game-mini-circuit-match .cm-card--circuit:not(.is-up):focus-visible .cm-face--down {
+  border-color: var(--purple-light); box-shadow: 0 0 0 3px rgba(var(--purple-rgb), .25);
+}
+.game-mini-circuit-match .cm-card--system:not(.is-up):hover .cm-face--down,
+.game-mini-circuit-match .cm-card--system:not(.is-up):focus-visible .cm-face--down {
+  border-color: var(--teal); box-shadow: 0 0 0 3px rgba(var(--teal-rgb), .22);
+}
+.game-mini-circuit-match .cm-board.is-locked .cm-card:not(.is-up):hover .cm-face--down { box-shadow: none; }
+.game-mini-circuit-match .cm-board.is-locked .cm-card--circuit:not(.is-up):hover .cm-face--down { border-color: rgba(var(--purple-rgb), .55); }
+.game-mini-circuit-match .cm-board.is-locked .cm-card--system:not(.is-up):hover .cm-face--down { border-color: rgba(var(--teal-rgb), .50); }
 .game-mini-circuit-match .cm-down__q {
   position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
-  border-radius: 50%; font-size: 22px; font-weight: 700; color: var(--purple-light);
-  background: rgba(var(--purple-rgb), .12); border: 1px solid rgba(var(--purple-rgb), .35);
+  border-radius: 50%; font-size: 22px; font-weight: 700;
 }
-.game-mini-circuit-match .cm-down__chip { position: relative; font-size: 9px; letter-spacing: 2px; color: var(--muted); }
+.game-mini-circuit-match .cm-card--circuit .cm-down__q { color: var(--purple-light); background: rgba(var(--purple-rgb), .16); border: 1px solid rgba(var(--purple-rgb), .45); }
+.game-mini-circuit-match .cm-card--system .cm-down__q { color: var(--teal); background: rgba(var(--teal-rgb), .14); border: 1px solid rgba(var(--teal-rgb), .45); }
+.game-mini-circuit-match .cm-down__chip { position: relative; font-size: 9px; font-weight: 600; letter-spacing: 1.5px; }
+.game-mini-circuit-match .cm-card--circuit .cm-down__chip { color: var(--purple-light); }
+.game-mini-circuit-match .cm-card--system .cm-down__chip { color: var(--teal); }
 
 /* face-up */
 .game-mini-circuit-match .cm-face--up { transform: rotateY(180deg); padding: 10px 9px; gap: 6px; text-align: center; }
@@ -69,9 +83,10 @@
 .game-mini-circuit-match .cm-card--circuit .cm-art path { stroke: var(--purple); }
 .game-mini-circuit-match .cm-card--circuit .cm-art circle { fill: var(--purple); }
 .game-mini-circuit-match .cm-card--system .cm-art :is(path, ellipse, circle) { stroke: var(--teal); fill: none; stroke-width: 1.2; }
-.game-mini-circuit-match .cm-art--down { opacity: .14; }
-.game-mini-circuit-match .cm-art--down path { stroke: var(--purple); }
-.game-mini-circuit-match .cm-art--down circle { fill: var(--purple); }
+.game-mini-circuit-match .cm-art--down { opacity: .18; }
+.game-mini-circuit-match .cm-card--circuit .cm-art--down path { stroke: var(--purple); }
+.game-mini-circuit-match .cm-card--circuit .cm-art--down circle { fill: var(--purple); }
+.game-mini-circuit-match .cm-card--system .cm-art--down :is(path, circle) { stroke: var(--teal); fill: none; }
 
 .game-mini-circuit-match .cm-tag { position: relative; font-size: 9px; font-weight: 600; letter-spacing: 1.5px; }
 .game-mini-circuit-match .cm-card--circuit .cm-tag { color: var(--purple-light); }

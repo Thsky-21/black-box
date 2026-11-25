@@ -69,7 +69,7 @@ export function mount(root, ctx) {
     <p class="bb-subtitle"></p>
     <div class="bb-instructions">
       <div class="bb-rule"><span>🎯</span><span>Each purple <strong>⚡ CIRCUIT</strong> card describes a behaviour. Exactly <strong>one</strong> teal <strong>🌐 SYSTEM</strong> card is the real device built on it.</span></div>
-      <div class="bb-rule"><span>👀</span><span>You get <strong>one look</strong> at the face-up board, then it shuffles. Face-down cards all look the same.</span></div>
+      <div class="bb-rule"><span>👀</span><span>You get <strong>one look</strong> at the face-up board, then it shuffles <strong>once</strong>. Face-down cards keep their colour, so you always know which side a card is on.</span></div>
       <div class="bb-rule"><span>🃏</span><span>Flip <strong>one purple and one teal</strong> card per turn. Two of the same colour don't count.</span></div>
       <div class="bb-rule"><span>🚨</span><span><strong>3 wrong pairs in a row</strong> = 15 s cooldown. The board doesn't like guessers.</span></div>
       <div class="bb-rule"><span>✅</span><span>Match all <strong>9 pairs</strong>. Read every word: some cards look like twins.</span></div>
@@ -113,10 +113,10 @@ export function mount(root, ctx) {
     el.type = 'button';
     el.className = `cm-card cm-card--${c.side}`;
     el.dataset.id = c.id;
-    el.setAttribute('aria-label', 'Face-down card');
+    el.setAttribute('aria-label', `Face-down ${c.side} card`);
     el.innerHTML = `
       <span class="cm-card__inner">
-        <span class="cm-face cm-face--down">${ART_DOWN}<span class="cm-down__chip bb-mono">BLACK·BOX</span><span class="cm-down__q bb-mono">?</span></span>
+        <span class="cm-face cm-face--down">${ART_DOWN}<span class="cm-down__chip bb-mono">${c.side === 'circuit' ? '⚡ CIRCUIT' : '🌐 SYSTEM'}</span><span class="cm-down__q bb-mono">?</span></span>
         <span class="cm-face cm-face--up">
           ${c.side === 'circuit' ? ART_CIRCUIT : ART_SYSTEM}
           <span class="cm-tag bb-mono">${c.side === 'circuit' ? '⚡ CIRCUIT' : '🌐 SYSTEM'}</span>
@@ -134,7 +134,7 @@ export function mount(root, ctx) {
   const setUp = (id, up) => {
     const el = els[id];
     el.classList.toggle('is-up', up);
-    el.setAttribute('aria-label', up ? `${byId[id].side === 'circuit' ? 'Circuit' : 'System'} card: ${byId[id].text}` : 'Face-down card');
+    el.setAttribute('aria-label', up ? `${byId[id].side === 'circuit' ? 'Circuit' : 'System'} card: ${byId[id].text}` : `Face-down ${byId[id].side} card`);
   };
 
   function setFeedback(kind, text) {
@@ -205,20 +205,6 @@ export function mount(root, ctx) {
     ids.forEach((id) => { const el = els[id]; el.style.transition = ''; el.style.transform = ''; el.style.zIndex = ''; });
   }
 
-  // Shuffle only the unmatched cards among their own positions.
-  function reshuffledLayout() {
-    const slots = [], loose = [];
-    state.layout.forEach((id, i) => { if (!isMatched(id)) { slots.push(i); loose.push(id); } });
-    let perm = loose;
-    for (let t = 0; t < 12 && loose.length > 1; t++) {
-      perm = shuffled(loose);
-      if (perm.every((id, k) => id !== loose[k])) break;
-    }
-    const next = [...state.layout];
-    slots.forEach((pos, k) => { next[pos] = perm[k]; });
-    return next;
-  }
-
   // ── preview (first visit only) ──
   async function runPreview() {
     const finalLayout = shuffled(allIds);
@@ -260,11 +246,11 @@ export function mount(root, ctx) {
   function startPlay() {
     phase = 'play';
     renderBoard();
-    if (state.cooldownUntil > Date.now()) startCooldown(false);
+    if (state.cooldownUntil > Date.now()) startCooldown();
   }
 
-  // ── cooldown + reshuffle ──
-  function startCooldown(reshuffle) {
+  // ── cooldown (the board never moves after the opening shuffle) ──
+  function startCooldown() {
     phase = 'cooldown';
     renderBoard();
     penalty.classList.add('is-show');
@@ -284,15 +270,6 @@ export function mount(root, ctx) {
     };
     intervals.add(setInterval(() => { if (alive) tick(); }, 250));
     tick();
-    if (reshuffle) {
-      const loose = state.layout.filter((id) => !isMatched(id));
-      const next = state.pendingLayout || state.layout;
-      delete state.pendingLayout;
-      if (loose.length >= 2) {
-        setFeedback('warning', "🔀 The board doesn't like guessers: the face-down cards just moved.");
-        shuffleAnim(shuffled(loose), next);
-      }
-    }
   }
 
   // ── a turn ──
@@ -358,26 +335,20 @@ export function mount(root, ctx) {
     if (trip) {
       state.streak = 0;
       state.cooldownUntil = Date.now() + CONTENT.cooldownMs;
-      const current = state.layout;
-      state.pendingLayout = reshuffledLayout();
-      state.layout = state.pendingLayout;    // persist the new positions right away (refresh-proof)
-      save();
-      state.layout = current;                // the DOM still shows the old order until the animation
-    } else {
-      save();
     }
+    save();
     renderStats();
     [a, b].forEach((x) => replay(els[x], 'is-wrong'));
     replay(flash, 'is-flash');
     setFeedback('error', trip
-      ? '🚨 Three wrong in a row. Cooldown, and the board noticed…'
+      ? '🚨 Three wrong in a row. 15 s cooldown: use it to think.'
       : `❌ Not a pair. Wrong streak ${state.streak}/${CONTENT.maxWrongStreak}.`);
     await wait(750);
     setUp(a, false); setUp(b, false);
     [a, b].forEach((x) => els[x].classList.remove('is-wrong'));
     await wait(450);
     busy = false;
-    if (trip) startCooldown(true);
+    if (trip) startCooldown();
     else renderBoard();
   }
 

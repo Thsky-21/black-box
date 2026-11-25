@@ -27,13 +27,13 @@ The slot order is set in `lib/registry.ts`. CP1 is these four, then `bb-sealed-g
 
 **How it plays**
 1. Cards deal in face-up. A "👀 Study the cards!" banner counts down 3-2-1, and the team gets **4 seconds** to memorise the board.
-2. The cards flip face-down, fly to the centre and shuffle. **All face-down cards look the same**, so teams must also remember which colour sits where. (The reference shows the colour on the back; we don't.)
+2. The cards flip face-down, fly to the centre and shuffle. Face-down cards keep their colour (purple = circuit, teal = system), as in the reference; only the text is hidden.
 3. A matched pair stays face-up with a green glow. A wrong pair pulses red and flips back.
 4. Stat chips: Matched / Wrong streak / Remaining. Win = all 9 pairs.
 
 **Tricks that cost time**
 - **Look-alike cards:** two 🚗 car cards, three "turns off later" behaviours, three sensor behaviours and two light-sequence behaviours. Teams have to read each card closely.
-- **3 wrong pairs in a row → 15 s cooldown, and every unmatched card is reshuffled** to a new position, so what the team memorised is lost. The instructions only say "The board doesn't like guessers".
+- **3 wrong pairs in a row → 15 s cooldown.** Cards stay where they are (no reshuffle on cooldown or refresh).
 - Two cards of the same colour → amber warning and both flip back (no penalty, but it wastes time).
 - The 4-second preview happens **only once**. A refresh does not show the cards again.
 
