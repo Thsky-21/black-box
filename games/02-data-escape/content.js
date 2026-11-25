@@ -3,7 +3,7 @@
  *
  * 6x6 grid (x: 0..5, y: 0..5).
  * Row 3 (y = 2) leads to the right-side Exit Hatch (x = 5).
- * Minimum solution: 10 slides.
+ * Minimum solution: 14 slides.
  */
 
 export const CONTENT = {
@@ -20,7 +20,7 @@ export const CONTENT = {
   exitRow: 2, // 0-indexed Row 3
   blocks: [
     { id: 'P0', x: 1, y: 2, length: 2, orientation: 'H', isTarget: true, label: 'CORRUPT' },
-    { id: 'B1', x: 0, y: 0, length: 2, orientation: 'H', isTarget: false, label: 'MEM-01' },
+    { id: 'B1', x: 1, y: 4, length: 2, orientation: 'V', isTarget: false, label: 'MEM-01' },
     { id: 'B2', x: 0, y: 1, length: 3, orientation: 'V', isTarget: false, label: 'SYS-02' },
     { id: 'B3', x: 0, y: 4, length: 2, orientation: 'V', isTarget: false, label: 'IO-03' },
     { id: 'B4', x: 3, y: 1, length: 3, orientation: 'V', isTarget: false, label: 'BUS-04' },
@@ -28,6 +28,6 @@ export const CONTENT = {
     { id: 'B6', x: 4, y: 4, length: 2, orientation: 'H', isTarget: false, label: 'PKT-06' },
     { id: 'B7', x: 2, y: 5, length: 3, orientation: 'H', isTarget: false, label: 'BLK-07' },
     { id: 'B8', x: 2, y: 0, length: 2, orientation: 'H', isTarget: false, label: 'KEY-08' },
-    { id: 'B9', x: 4, y: 0, length: 2, orientation: 'V', isTarget: false, label: 'MUX-09' },
+    { id: 'B9', x: 4, y: 0, length: 3, orientation: 'V', isTarget: false, label: 'MUX-09' },
   ],
 };

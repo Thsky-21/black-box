@@ -16,9 +16,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // One accepted [key, value] for each real game in checkpoint 1, slots 0-3 (see server/answers/).
 const SOL = {
   0: ["grid_state", "01212-03013-11302-02220-13030"],
-  1: ["escape_state", "P0:5,2|B1:1,0|B2:0,0|B3:0,3|B4:3,3|B5:5,3|B6:1,4|B7:0,5|B8:3,0|B9:4,3"],
+  1: ["escape_state", "P0:5,2|B1:1,0|B2:0,0|B3:0,3|B4:3,0|B5:5,3|B6:1,4|B7:0,5|B8:4,0|B9:4,1"],
   2: ["mirror_config", "0,5:3|2,1:2|2,3:3|5,1:1|5,5:0"],
-  3: ["picross_state", "0011100011111000101001100011110001110010010110110"],
+  3: ["picross_state", "1111010011111111000111111"],
 };
 
 function client() {

@@ -37,8 +37,9 @@ export const CONTENT = {
     { r: 6, c: 5 },
   ],
   // Pre-placed rotatable mirrors (position locked, click to rotate)
+  // (Made harder on 2026-11-25: the corner mount P1 at (0,5) was removed and became a 4th
+  // inventory mirror, so the route is no longer given away. Still exactly one solution.)
   prePlacedMirrors: [
-    { id: 'P1', r: 0, c: 5, initialRot: 0 },
     { id: 'P2', r: 5, c: 1, initialRot: 3 },
   ],
   // Draggable mirrors starting in user inventory
@@ -46,5 +47,6 @@ export const CONTENT = {
     { id: 'M1', initialRot: 0 },
     { id: 'M2', initialRot: 0 },
     { id: 'M3', initialRot: 0 },
+    { id: 'M4', initialRot: 0 },
   ],
 };

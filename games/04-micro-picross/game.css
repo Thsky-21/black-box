@@ -32,12 +32,12 @@
     0 0 42px rgba(var(--green-rgb), 0.28);
 }
 
-/* Nonogram layout: [clue column] + 7 cell columns, [clue row] + 7 cell rows */
+/* 6x6 Nonogram layout: [Row Clues] + [5 Grid Cols] */
 .game-04-micro-picross .mp-matrix {
   display: grid;
-  grid-template-columns: 72px repeat(7, 50px);
-  grid-template-rows: 78px repeat(7, 50px);
-  gap: 5px;
+  grid-template-columns: 72px repeat(5, 56px);
+  grid-template-rows: 78px repeat(5, 56px);
+  gap: 6px;
   align-items: stretch;
 }
 
@@ -182,36 +182,17 @@
 
 @media (max-width: 680px) {
   .game-04-micro-picross .mp-stage-shell {
-    padding: 10px;
-    width: 100%;
-    max-width: 420px;
+    padding: 12px;
   }
 
-  /* Cells share the remaining width and stay square, so the 7x7 grid fits a 320px phone. */
   .game-04-micro-picross .mp-matrix {
-    grid-template-columns: 44px repeat(7, minmax(0, 1fr));
-    grid-template-rows: 64px;
-    grid-auto-rows: auto;
-    gap: 4px;
-  }
-
-  .game-04-micro-picross .mp-cell {
-    height: auto;
-    aspect-ratio: 1;
-    font-size: 15px;
+    grid-template-columns: 56px repeat(5, 44px);
+    grid-template-rows: 66px repeat(5, 44px);
+    gap: 5px;
   }
 
   .game-04-micro-picross .mp-col-clue,
   .game-04-micro-picross .mp-row-clue {
     font-size: 11px;
-  }
-
-  .game-04-micro-picross .mp-row-clue {
-    gap: 4px;
-    padding: 4px 5px;
-  }
-
-  .game-04-micro-picross .mp-col-clue {
-    padding: 6px 2px;
   }
 }
