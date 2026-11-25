@@ -1,0 +1,198 @@
+/* ═══ 04-micro-picross — Scoped Game Styles ═══ */
+
+.game-04-micro-picross {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  color: var(--text);
+  font-family: var(--font);
+  user-select: none;
+}
+
+.game-04-micro-picross .mp-stage-shell {
+  position: relative;
+  padding: 20px;
+  background: rgba(10, 10, 20, 0.72);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(var(--purple-rgb), 0.28);
+  border-radius: 20px;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.45),
+    0 0 36px rgba(var(--purple-rgb), 0.12);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.game-04-micro-picross .mp-stage-shell.is-solved {
+  border-color: rgba(var(--green-rgb), 0.75);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.45),
+    0 0 42px rgba(var(--green-rgb), 0.28);
+}
+
+/* 6x6 Nonogram layout: [Row Clues] + [5 Grid Cols] */
+.game-04-micro-picross .mp-matrix {
+  display: grid;
+  grid-template-columns: 72px repeat(5, 56px);
+  grid-template-rows: 78px repeat(5, 56px);
+  gap: 6px;
+  align-items: stretch;
+}
+
+.game-04-micro-picross .mp-corner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(var(--purple-rgb), 0.06);
+  border: 1px solid rgba(var(--purple-rgb), 0.2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.game-04-micro-picross .mp-col-clue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: rgba(var(--purple-rgb), 0.08);
+  border: 1px solid rgba(var(--purple-rgb), 0.22);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--purple-light);
+  transition: border-color 0.18s, background-color 0.18s;
+}
+
+.game-04-micro-picross .mp-row-clue {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(var(--purple-rgb), 0.08);
+  border: 1px solid rgba(var(--purple-rgb), 0.22);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--purple-light);
+  transition: border-color 0.18s, background-color 0.18s;
+}
+
+.game-04-micro-picross .mp-col-clue.is-hover,
+.game-04-micro-picross .mp-row-clue.is-hover {
+  border-color: rgba(var(--teal-rgb), 0.55);
+  background: rgba(var(--teal-rgb), 0.1);
+}
+
+.game-04-micro-picross .mp-cell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--muted);
+  transition:
+    background-color 0.16s,
+    border-color 0.16s,
+    box-shadow 0.16s,
+    transform 0.14s var(--ease-spring);
+}
+
+.game-04-micro-picross .mp-cell:hover:not(:disabled) {
+  border-color: var(--purple-light);
+  box-shadow: 0 0 0 2px rgba(var(--purple-rgb), 0.22);
+  transform: translateY(-1px);
+}
+
+.game-04-micro-picross .mp-cell:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+/* Filled Pixel (--teal) */
+.game-04-micro-picross .mp-cell.is-filled {
+  background: var(--teal);
+  border-color: #6fffe3;
+  box-shadow:
+    0 0 16px rgba(var(--teal-rgb), 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.game-04-micro-picross .mp-cell.is-filled:hover:not(:disabled) {
+  border-color: #b8fff0;
+  box-shadow:
+    0 0 0 2px rgba(var(--teal-rgb), 0.3),
+    0 0 22px rgba(var(--teal-rgb), 0.6);
+}
+
+.game-04-micro-picross .mp-stage-shell.is-solved .mp-cell.is-filled {
+  background: var(--green);
+  border-color: #96ffbe;
+  box-shadow: 0 0 20px rgba(var(--green-rgb), 0.55);
+  animation: game-04-micro-picross-pop 0.35s var(--ease-spring);
+}
+
+/* Marked-X Helper State */
+.game-04-micro-picross .mp-cell.is-marked {
+  background: rgba(19, 19, 26, 0.9);
+  border-color: rgba(var(--amber-rgb), 0.35);
+  color: var(--amber);
+}
+
+.game-04-micro-picross .mp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.game-04-micro-picross .mp-mode-btn.is-active {
+  background: rgba(var(--amber-rgb), 0.18);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+@keyframes game-04-micro-picross-pop {
+  0% { transform: scale(0.85); }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 680px) {
+  .game-04-micro-picross .mp-stage-shell {
+    padding: 12px;
+  }
+
+  .game-04-micro-picross .mp-matrix {
+    grid-template-columns: 56px repeat(5, 44px);
+    grid-template-rows: 66px repeat(5, 44px);
+    gap: 5px;
+  }
+
+  .game-04-micro-picross .mp-col-clue,
+  .game-04-micro-picross .mp-row-clue {
+    font-size: 11px;
+  }
+}

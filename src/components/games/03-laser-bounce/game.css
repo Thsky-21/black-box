@@ -1,0 +1,427 @@
+/* ═══ 03-laser-bounce — Scoped Game Styles ═══ */
+
+.game-03-laser-bounce {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  color: var(--text);
+  font-family: var(--font);
+  user-select: none;
+}
+
+.game-03-laser-bounce .lb-stage-shell {
+  position: relative;
+  width: 100%;
+  max-width: 490px;
+  padding: 16px;
+  background: rgba(10, 10, 20, 0.72);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(var(--purple-rgb), 0.28);
+  border-radius: 20px;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.45),
+    0 0 36px rgba(var(--purple-rgb), 0.12);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.game-03-laser-bounce .lb-stage-shell.is-solved {
+  border-color: rgba(var(--green-rgb), 0.75);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.45),
+    0 0 42px rgba(var(--green-rgb), 0.28);
+}
+
+.game-03-laser-bounce .lb-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.game-03-laser-bounce .lb-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+}
+
+.game-03-laser-bounce .lb-cell {
+  position: relative;
+  border-right: 1px solid rgba(42, 42, 58, 0.5);
+  border-bottom: 1px solid rgba(42, 42, 58, 0.5);
+  background: rgba(10, 10, 15, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s, box-shadow 0.18s;
+}
+
+.game-03-laser-bounce .lb-cell:nth-child(7n) {
+  border-right: none;
+}
+
+.game-03-laser-bounce .lb-cell:nth-child(n + 43) {
+  border-bottom: none;
+}
+
+.game-03-laser-bounce .lb-cell.is-empty:hover {
+  background: rgba(var(--purple-rgb), 0.08);
+}
+
+.game-03-laser-bounce .lb-cell.is-drop-ready {
+  background: rgba(var(--teal-rgb), 0.12);
+  box-shadow: inset 0 0 0 1.5px rgba(var(--teal-rgb), 0.5);
+  cursor: pointer;
+}
+
+.game-03-laser-bounce .lb-cell.is-drop-hover {
+  background: rgba(var(--teal-rgb), 0.22);
+  box-shadow: inset 0 0 0 2px var(--teal);
+}
+
+.game-03-laser-bounce .lb-cell.is-shake {
+  animation: bb-shake 0.35s;
+  background: rgba(var(--red-rgb), 0.18);
+}
+
+/* Obstacle Cell */
+.game-03-laser-bounce .lb-obstacle {
+  width: 82%;
+  height: 82%;
+  border-radius: 8px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(42, 42, 58, 0.7),
+    rgba(42, 42, 58, 0.7) 5px,
+    rgba(20, 20, 30, 0.9) 5px,
+    rgba(20, 20, 30, 0.9) 10px
+  );
+  border: 1.5px solid #3c3c54;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.6);
+}
+
+/* Emitter Node */
+.game-03-laser-bounce .lb-emitter {
+  position: relative;
+  z-index: 5;
+  width: 82%;
+  height: 82%;
+  border-radius: 10px;
+  background: rgba(var(--purple-rgb), 0.22);
+  border: 1.5px solid var(--purple-light);
+  box-shadow: 0 0 16px rgba(var(--purple-rgb), 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text);
+}
+
+.game-03-laser-bounce .lb-emitter-arrow {
+  color: var(--teal);
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* Receiver Node */
+.game-03-laser-bounce .lb-receiver {
+  position: relative;
+  z-index: 5;
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  background: rgba(var(--amber-rgb), 0.12);
+  border: 2px solid rgba(var(--amber-rgb), 0.65);
+  box-shadow: 0 0 16px rgba(var(--amber-rgb), 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--amber);
+  transition: all 0.3s;
+}
+
+.game-03-laser-bounce .lb-receiver.is-hit {
+  background: rgba(var(--green-rgb), 0.22);
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow:
+    0 0 24px rgba(var(--green-rgb), 0.6),
+    inset 0 0 12px rgba(var(--green-rgb), 0.35);
+  animation: game-03-laser-bounce-rx-lock 0.45s var(--ease-spring);
+}
+
+/* Mirror Token (both on grid and in inventory) */
+.game-03-laser-bounce .lb-mirror {
+  position: relative;
+  z-index: 5;
+  width: 88%;
+  height: 88%;
+  border-radius: 10px;
+  background: rgba(20, 22, 34, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(var(--purple-rgb), 0.4);
+  box-shadow:
+    inset 0 0 10px rgba(var(--purple-rgb), 0.12),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.game-03-laser-bounce .lb-mirror:hover {
+  border-color: var(--teal);
+  box-shadow:
+    0 0 0 2px rgba(var(--teal-rgb), 0.25),
+    0 0 16px rgba(var(--teal-rgb), 0.25);
+}
+
+.game-03-laser-bounce .lb-mirror.is-fixed {
+  border-color: rgba(var(--purple-light), 0.5);
+  background: rgba(var(--purple-rgb), 0.14);
+}
+
+.game-03-laser-bounce .lb-mirror.is-lit {
+  border-color: rgba(var(--teal-rgb), 0.8);
+  box-shadow: 0 0 16px rgba(var(--teal-rgb), 0.38);
+}
+
+.game-03-laser-bounce .lb-mirror-rotor {
+  width: 86%;
+  height: 86%;
+  transition: transform 0.22s var(--ease-move);
+  pointer-events: none;
+}
+
+.game-03-laser-bounce .lb-mirror-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.game-03-laser-bounce .lb-mirror-back {
+  fill: rgba(42, 42, 58, 0.85);
+  stroke: rgba(110, 110, 138, 0.45);
+  stroke-width: 2;
+}
+
+.game-03-laser-bounce .lb-mirror-face {
+  stroke: var(--teal);
+  stroke-width: 7;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(var(--teal-rgb), 0.85));
+}
+
+.game-03-laser-bounce .lb-mirror-pin {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--purple-light);
+  box-shadow: 0 0 6px var(--purple);
+  pointer-events: none;
+}
+
+.game-03-laser-bounce .lb-mirror-remove {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  z-index: 6;
+  transition: all 0.15s;
+}
+
+.game-03-laser-bounce .lb-mirror-remove:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+/* Laser Beam SVG Overlay */
+.game-03-laser-bounce .lb-beam-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.game-03-laser-bounce .lb-beam-glow {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.42;
+  filter: blur(4px);
+}
+
+.game-03-laser-bounce .lb-beam-core {
+  fill: none;
+  stroke: #b8fff0;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px var(--teal));
+}
+
+.game-03-laser-bounce .lb-beam-impact {
+  fill: var(--teal);
+  filter: drop-shadow(0 0 8px var(--teal));
+}
+
+.game-03-laser-bounce .lb-beam-impact.is-blocked {
+  fill: var(--amber);
+  filter: drop-shadow(0 0 8px var(--amber));
+}
+
+/* Inventory Tray */
+.game-03-laser-bounce .lb-tray {
+  width: 100%;
+  max-width: 490px;
+  margin-top: 16px;
+  padding: 14px 18px;
+  background: rgba(26, 26, 36, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(var(--purple-rgb), 0.28);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.game-03-laser-bounce .lb-tray-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.game-03-laser-bounce .lb-tray-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--purple-light);
+}
+
+.game-03-laser-bounce .lb-tray-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.game-03-laser-bounce .lb-tray-slots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-03-laser-bounce .lb-slot {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(var(--purple-rgb), 0.35);
+  background: rgba(10, 10, 15, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.game-03-laser-bounce .lb-slot.is-selected {
+  border-style: solid;
+  border-color: var(--teal);
+  background: rgba(var(--teal-rgb), 0.14);
+  box-shadow: 0 0 16px rgba(var(--teal-rgb), 0.3);
+}
+
+.game-03-laser-bounce .lb-slot .lb-mirror {
+  width: 46px;
+  height: 46px;
+  cursor: grab;
+}
+
+.game-03-laser-bounce .lb-slot-empty {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+/* Floating Drag Ghost */
+.game-03-laser-bounce .lb-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.08);
+  opacity: 0.92;
+  filter: drop-shadow(0 0 14px rgba(var(--teal-rgb), 0.55));
+}
+
+.game-03-laser-bounce .lb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+@keyframes game-03-laser-bounce-rx-lock {
+  0% { transform: scale(0.8); }
+  55% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 680px) {
+  .game-03-laser-bounce .lb-stage-shell {
+    padding: 10px;
+  }
+
+  .game-03-laser-bounce .lb-tray {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .game-03-laser-bounce .lb-tray-slots {
+    width: 100%;
+    justify-content: center;
+  }
+}
