@@ -100,7 +100,7 @@ r = await A.call("POST", "/api/hint", { slot: 4 });
 check("4th hint → no-hints-left", r.data.ok === false && r.data.reason === "no-hints-left", r.data);
 r = await A.call("GET", "/api/state");
 check("score 125 after hints, hints restored in state", r.data.score === 125 && r.data.hints.length === 3, r.data);
-r = await A.call("POST", "/api/answer", { slot: 4, key: "final", value: "nand gate" });
+r = await A.call("POST", "/api/answer", { slot: 4, key: "gates", value: " nor,xor,notb,nand " });
 check("Black Box solved (+100)", r.data.completed === true, r.data);
 r = await A.call("GET", "/api/state");
 check("score 225", r.data.score === 225, r.data.score);
@@ -142,7 +142,7 @@ r = await admin.call("GET", "/api/admin/overview");
 const rowA = r.data.teams.find((t) => t.name === nameA), rowB = r.data.teams.find((t) => t.name === nameB);
 check("overview lists teams ranked", r.status === 200 && rowA.rank < rowB.rank && rowB.phase === "eliminated", { rowA, rowB });
 check("overview has activity log", r.data.log.some((l) => l.msg.includes("ELIMINATED")), r.data.log.slice(0, 3));
-check("overview leaks no answers/hints", !JSON.stringify(r.data).includes("NAND") && !JSON.stringify(r.data).includes("BLACKBOX"), "");
+check("overview leaks no answers/hints", !JSON.stringify(r.data).includes("NOTB,NAND") && !JSON.stringify(r.data).includes("Cheat sheet") && !JSON.stringify(r.data).includes("BLACKBOX"), "");
 
 r = await admin.call("POST", "/api/admin/action", { action: "reinstate", teamId: rowB.id });
 r = await B.call("GET", "/api/state");

@@ -6,6 +6,7 @@ import { EVENT } from "@/lib/config";
 import { api, formatClock, HttpError, type Phase } from "@/lib/client/api";
 import { useNow } from "@/components/play/hooks";
 import { CircuitArt } from "@/components/play/Lobby";
+import { GameTester } from "./GameTester";
 
 type TeamRow = {
   rank: number;
@@ -36,6 +37,9 @@ type Overview = {
 };
 
 const POLL_MS = 5000;
+
+type View = "control" | "projector" | "test";
+const viewOf = (hash: string): View => (hash === "#projector" ? "projector" : hash === "#test" ? "test" : "control");
 
 const PHASE_LABEL: Record<Phase, string> = {
   ready: "Not started",
@@ -253,7 +257,7 @@ export default function AdminApp() {
   const [data, setData] = useState<Overview | null>(null);
   const [offset, setOffset] = useState(0);
   const [lastOk, setLastOk] = useState(0);
-  const [view, setView] = useState<"control" | "projector">("control");
+  const [view, setView] = useState<View>("control");
   const [openId, setOpenId] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null);
@@ -274,16 +278,21 @@ export default function AdminApp() {
 
   useEffect(() => {
     const first = setTimeout(() => void load(), 0);
-    const id = setInterval(() => void load(), POLL_MS);
+    // No polling while testing a game (saves Redis commands; the overview isn't on screen).
+    const id = setInterval(() => { if (location.hash !== "#test") void load(); }, POLL_MS);
     return () => { clearTimeout(first); clearInterval(id); };
   }, [load]);
 
   useEffect(() => {
-    const sync = () => setView(location.hash === "#projector" ? "projector" : "control");
-    sync();
+    const apply = () => setView(viewOf(location.hash));
+    const sync = () => {
+      apply();
+      if (location.hash !== "#test") void load();
+    };
+    apply();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  }, [load]);
 
   useEffect(() => {
     if (!msg) return;
@@ -319,9 +328,14 @@ export default function AdminApp() {
   if (auth === "no") return <>{msg && <div className="fw-toast is-error">{msg.text}</div>}<Login onDone={() => void load()} /></>;
   if (!data) return null;
 
-  const setHash = (h: string) => { history.replaceState(null, "", h || location.pathname); setView(h === "#projector" ? "projector" : "control"); };
+  const setHash = (h: string) => {
+    history.replaceState(null, "", h || location.pathname);
+    setView(viewOf(h));
+    if (viewOf(h) !== "test") void load(); // polling pauses while testing: refresh at once so the desk isn't shown as "CONNECTION LOST"
+  };
 
   if (view === "projector") return <Projector data={data} now={serverNow} onExit={() => setHash("")} />;
+  if (view === "test") return <GameTester onExit={() => setHash("")} />;
 
   return (
     <div className="ad">
@@ -334,6 +348,7 @@ export default function AdminApp() {
           {data.registrationOpen ? "● Registration open" : "● Registration closed"}
         </ConfirmButton>
         <button className="ad-btn" onClick={() => setHash("#projector")}>📺 Projector view</button>
+        <button className="ad-btn" onClick={() => setHash("#test")}>🎮 Test a game</button>
         <a className="ad-btn" href="/api/admin/export">⬇ Export CSV</a>
         <button className="ad-btn" onClick={async () => { await api("/api/admin/logout", {}).catch(() => {}); setAuth("no"); }}>Log out</button>
       </div>

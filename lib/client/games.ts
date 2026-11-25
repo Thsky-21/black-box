@@ -7,6 +7,9 @@
 // lib/registry.ts, and move its answers/hints to server/answers/ (see server/games.ts).
 import "@/games/demo-mini/game.css";
 import "@/games/demo-blackbox/game.css";
+import "@/games/bb-sealed-gates/game.css";
+import "@/games/bb-ohm-sweet-ohm/game.css";
+import "@/games/bb-heartbeat/game.css";
 
 export type GameMeta = {
   id: string;
@@ -35,6 +38,9 @@ export type GameModule = {
 const LOADERS: Record<string, () => Promise<unknown>> = {
   "demo-mini": () => import("@/games/demo-mini/index.js"),
   "demo-blackbox": () => import("@/games/demo-blackbox/index.js"),
+  "bb-sealed-gates": () => import("@/games/bb-sealed-gates/index.js"),
+  "bb-ohm-sweet-ohm": () => import("@/games/bb-ohm-sweet-ohm/index.js"),
+  "bb-heartbeat": () => import("@/games/bb-heartbeat/index.js"),
 };
 
 export async function loadGame(id: string): Promise<GameModule> {
