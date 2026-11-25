@@ -1,0 +1,147 @@
+/* The Heartbeat Box — all selectors scoped under .game-bb-heartbeat */
+
+.game-bb-heartbeat { position: relative; color: var(--text); font-family: var(--font); }
+
+/* ── sealed box ── */
+.game-bb-heartbeat .hb-box {
+  position: relative; overflow: hidden;
+  background: var(--card); border: 2px solid var(--border); border-radius: 20px;
+  padding: 28px 32px 30px; margin-bottom: 24px;
+}
+.game-bb-heartbeat .hb-trace { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--purple); opacity: .22; pointer-events: none; }
+.game-bb-heartbeat .hb-screw {
+  position: absolute; width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #4a4a5e, #1f1f2b 70%);
+  border: 1px solid var(--border); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .08);
+}
+.game-bb-heartbeat .hb-screw::after { content: ''; position: absolute; left: 2px; right: 2px; top: 50%; height: 1.5px; margin-top: -.75px; background: #0d0d14; transform: rotate(45deg); }
+.game-bb-heartbeat .hb-screw--tl { top: 12px; left: 12px; }
+.game-bb-heartbeat .hb-screw--tr { top: 12px; right: 12px; }
+.game-bb-heartbeat .hb-screw--bl { bottom: 12px; left: 12px; }
+.game-bb-heartbeat .hb-screw--br { bottom: 12px; right: 12px; }
+
+.game-bb-heartbeat .hb-box-head { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 22px; }
+.game-bb-heartbeat .hb-pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--purple-light); box-shadow: 0 0 8px var(--purple); animation: bb-heartbeat-beat 1.2s infinite; }
+
+/* ── LEDs ── */
+.game-bb-heartbeat .hb-leds { position: relative; display: flex; justify-content: center; gap: 36px; padding: 22px 0 8px; }
+.game-bb-heartbeat .hb-led-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.game-bb-heartbeat .hb-led {
+  width: 54px; height: 54px; border-radius: 50%; color: var(--led-on);
+  background: radial-gradient(circle at 35% 30%, #2a2f2c, #0c100e 70%);
+  border: 2px solid #1d2a23; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .7);
+  transition: background .2s, box-shadow .2s, border-color .2s;
+}
+.game-bb-heartbeat .hb-led.is-on {
+  background: radial-gradient(circle at 35% 30%, #d9ffee, var(--led-on) 45%, #00b862 80%);
+  border-color: var(--led-on);
+  box-shadow: 0 0 8px var(--led-on), 0 0 20px rgba(0, 255, 136, .4), inset 0 -3px 6px rgba(0, 80, 40, .5);
+}
+.game-bb-heartbeat .hb-led.is-flare { animation: bb-led-flare .5s; }
+.game-bb-heartbeat .hb-led-lbl { font-size: 12px; font-weight: 600; letter-spacing: 2px; color: var(--muted); }
+
+.game-bb-heartbeat .hb-silk { position: relative; margin: 6px 0 22px; font-size: 10px; }
+
+/* ── controls ── */
+.game-bb-heartbeat .hb-controls { position: relative; display: flex; align-items: center; justify-content: center; gap: 40px; flex-wrap: wrap; }
+.game-bb-heartbeat .hb-clock-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.game-bb-heartbeat .hb-clock {
+  width: 128px; height: 128px; border-radius: 50%; cursor: pointer; color: #fff;
+  font-family: var(--mono); font-size: 18px; font-weight: 600; letter-spacing: 3px;
+  border: 2px solid rgba(var(--purple-rgb), .6);
+  background: radial-gradient(circle at 35% 30%, var(--purple-light), var(--purple) 50%, #4a2fc0 100%);
+  box-shadow: inset 0 4px 10px rgba(255, 255, 255, .25), inset 0 -6px 12px rgba(0, 0, 0, .35), 0 0 0 0 rgba(var(--purple-rgb), 0);
+  transition: transform .15s var(--ease-spring), box-shadow .2s, filter .2s;
+}
+.game-bb-heartbeat .hb-clock:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: inset 0 4px 10px rgba(255, 255, 255, .25), inset 0 -6px 12px rgba(0, 0, 0, .35), 0 0 30px rgba(var(--purple-rgb), .55);
+}
+.game-bb-heartbeat .hb-clock:active:not(:disabled) { transform: scale(.98); box-shadow: inset 0 6px 14px rgba(0, 0, 0, .5); }
+.game-bb-heartbeat .hb-clock.is-flare { color: #fff; animation: bb-led-flare .5s; }
+.game-bb-heartbeat .hb-clock:disabled { cursor: not-allowed; filter: grayscale(.7) brightness(.55); }
+
+.game-bb-heartbeat .hb-recharge {
+  min-height: 34px; padding: 6px 14px; font-size: 13px; font-weight: 600; color: var(--amber);
+  border-radius: 10px; border: 1px solid transparent; visibility: hidden;
+}
+.game-bb-heartbeat .hb-recharge.is-show {
+  visibility: visible; background: rgba(var(--amber-rgb), .10); border-color: rgba(var(--amber-rgb), .35);
+  animation: bb-blink .7s steps(1) infinite;
+}
+
+.game-bb-heartbeat .hb-side { display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-width: 210px; }
+.game-bb-heartbeat .hb-stat .bb-stat__val { color: var(--purple-light); }
+.game-bb-heartbeat .hb-battery { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+.game-bb-heartbeat .hb-battery__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.game-bb-heartbeat .hb-battery__txt { font-size: 12px; color: var(--muted); }
+.game-bb-heartbeat .hb-battery__bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.game-bb-heartbeat .hb-battery__fill {
+  height: 100%; width: 100%; border-radius: 4px; background: var(--green);
+  box-shadow: 0 0 8px rgba(var(--green-rgb), .6); transition: width .5s var(--ease-spring), background .3s;
+}
+.game-bb-heartbeat .hb-battery__fill.is-low { background: var(--amber); box-shadow: 0 0 8px rgba(var(--amber-rgb), .6); }
+.game-bb-heartbeat .hb-reset { padding: 10px 20px; font-family: var(--mono); letter-spacing: 1px; }
+
+/* ── question panel (teal = answer) ── */
+.game-bb-heartbeat .hb-question {
+  position: relative; overflow: hidden; padding: 24px 26px; margin-bottom: 20px;
+  background: rgba(var(--teal-rgb), .06); border: 2px solid rgba(var(--teal-rgb), .25); border-radius: 20px;
+  transition: border-color .3s, box-shadow .3s;
+}
+.game-bb-heartbeat .hb-question::before {
+  content: ''; position: absolute; top: -80px; right: -80px; width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--teal-rgb), .18), transparent 70%); pointer-events: none;
+}
+.game-bb-heartbeat .hb-question.is-solved { border-color: rgba(var(--green-rgb), .6); box-shadow: 0 0 35px rgba(var(--green-rgb), .35); }
+.game-bb-heartbeat .hb-q-label { color: var(--teal); margin-bottom: 10px; }
+.game-bb-heartbeat .hb-q-text { position: relative; margin: 0 0 18px; font-size: 16px; line-height: 1.7; }
+.game-bb-heartbeat .hb-q-text strong { color: var(--teal); }
+.game-bb-heartbeat .hb-answer-row { position: relative; display: flex; gap: 12px; }
+.game-bb-heartbeat .hb-input-wrap { position: relative; flex: 1; }
+.game-bb-heartbeat .hb-input { font-size: 18px; letter-spacing: 2px; }
+.game-bb-heartbeat .hb-input-wrap .bb-flash { border-radius: 10px; }
+
+/* ── bought hints ── */
+.game-bb-heartbeat .hb-hints { display: flex; flex-direction: column; gap: 10px; }
+.game-bb-heartbeat .hb-hint {
+  padding: 12px 18px; border-radius: 12px; animation: bb-slot-reveal .45s var(--ease-spring);
+  background: rgba(var(--amber-rgb), .08); border: 1px solid rgba(var(--amber-rgb), .30);
+}
+.game-bb-heartbeat .hb-hint .bb-label { color: var(--amber); }
+.game-bb-heartbeat .hb-hint p { margin: 6px 0 0; font-size: 14px; line-height: 1.6; }
+
+/* ── hint confirm modal ── */
+.game-bb-heartbeat .hb-modal {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(10, 10, 15, .88); backdrop-filter: blur(8px);
+}
+.game-bb-heartbeat .hb-modal[hidden] { display: none; }
+.game-bb-heartbeat .hb-modal__panel {
+  position: relative; width: 100%; max-width: 420px; padding: 30px 28px 26px; text-align: center;
+  background: var(--card); border: 2px solid var(--border); border-radius: 20px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .5); animation: bb-modal-scale .3s var(--ease-spring);
+}
+.game-bb-heartbeat .hb-modal__x {
+  position: absolute; top: 10px; right: 14px; background: none; border: none; cursor: pointer;
+  color: var(--muted); font-size: 24px; transition: color .2s;
+}
+.game-bb-heartbeat .hb-modal__x:hover { color: var(--red); }
+.game-bb-heartbeat .hb-modal__emoji { font-size: 44px; animation: bb-pulse 2s infinite; }
+.game-bb-heartbeat .hb-modal__title { margin-top: 8px; font-size: 20px; font-weight: 700; color: var(--amber); }
+.game-bb-heartbeat .hb-modal__text { color: var(--muted); line-height: 1.6; margin: 10px 0 22px; }
+.game-bb-heartbeat .hb-modal__actions { display: flex; gap: 12px; justify-content: center; }
+
+@keyframes bb-heartbeat-beat {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  15% { transform: scale(1.5); opacity: .7; }
+  30% { transform: scale(1); opacity: 1; }
+}
+
+@media (max-width: 680px) {
+  .game-bb-heartbeat .hb-box { padding: 24px 16px; }
+  .game-bb-heartbeat .hb-leds { gap: 16px; }
+  .game-bb-heartbeat .hb-led { width: 42px; height: 42px; }
+  .game-bb-heartbeat .hb-controls { gap: 24px; }
+  .game-bb-heartbeat .hb-answer-row { flex-direction: column; }
+}

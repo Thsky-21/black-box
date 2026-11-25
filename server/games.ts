@@ -3,6 +3,9 @@ import type { AnswerRule } from "./judge";
 import { HINT_COSTS } from "@/lib/config";
 import * as demoMini from "./answers/demo-mini";
 import * as demoBlackbox from "./answers/demo-blackbox";
+import * as bbSealedGates from "./answers/bb-sealed-gates";
+import * as bbOhmSweetOhm from "./answers/bb-ohm-sweet-ohm";
+import * as bbHeartbeat from "./answers/bb-heartbeat";
 
 // Server-only answers and hints for every game id used in lib/registry.ts.
 // Integrating a game: move games/<id>/answers.js (and hints.js) to
@@ -13,6 +16,9 @@ type ServerGame = { answers: Record<string, AnswerRule>; hints?: readonly string
 const GAMES: Record<string, ServerGame> = {
   "demo-mini": { answers: demoMini.ANSWERS },
   "demo-blackbox": { answers: demoBlackbox.ANSWERS, hints: demoBlackbox.HINTS },
+  "bb-sealed-gates": { answers: bbSealedGates.ANSWERS, hints: bbSealedGates.HINTS },
+  "bb-ohm-sweet-ohm": { answers: bbOhmSweetOhm.ANSWERS, hints: bbOhmSweetOhm.HINTS },
+  "bb-heartbeat": { answers: bbHeartbeat.ANSWERS, hints: bbHeartbeat.HINTS },
 };
 
 export function serverGame(id: string): ServerGame {
