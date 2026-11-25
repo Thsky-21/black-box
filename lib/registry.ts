@@ -5,7 +5,7 @@
 import { CHECKPOINTS, GAMES_PER_CHECKPOINT, type GameKind } from "./config";
 
 const ORDER: readonly (readonly string[])[] = [
-  ["demo-mini", "demo-mini", "demo-mini", "demo-mini", "bb-sealed-gates"],
+  ["01-server-routing", "02-data-escape", "03-laser-bounce", "04-micro-picross", "bb-sealed-gates"],
   ["demo-mini", "demo-mini", "demo-mini", "demo-mini", "bb-ohm-sweet-ohm"],
   ["demo-mini", "demo-mini", "demo-mini", "demo-mini", "bb-heartbeat"],
 ];

@@ -6,6 +6,10 @@ import * as demoBlackbox from "./answers/demo-blackbox";
 import * as bbSealedGates from "./answers/bb-sealed-gates";
 import * as bbOhmSweetOhm from "./answers/bb-ohm-sweet-ohm";
 import * as bbHeartbeat from "./answers/bb-heartbeat";
+import * as serverRouting from "./answers/01-server-routing";
+import * as dataEscape from "./answers/02-data-escape";
+import * as laserBounce from "./answers/03-laser-bounce";
+import * as microPicross from "./answers/04-micro-picross";
 
 // Server-only answers and hints for every game id used in lib/registry.ts.
 // Integrating a game: move games/<id>/answers.js (and hints.js) to
@@ -19,6 +23,10 @@ const GAMES: Record<string, ServerGame> = {
   "bb-sealed-gates": { answers: bbSealedGates.ANSWERS, hints: bbSealedGates.HINTS },
   "bb-ohm-sweet-ohm": { answers: bbOhmSweetOhm.ANSWERS, hints: bbOhmSweetOhm.HINTS },
   "bb-heartbeat": { answers: bbHeartbeat.ANSWERS, hints: bbHeartbeat.HINTS },
+  "01-server-routing": { answers: serverRouting.ANSWERS },
+  "02-data-escape": { answers: dataEscape.ANSWERS },
+  "03-laser-bounce": { answers: laserBounce.ANSWERS },
+  "04-micro-picross": { answers: microPicross.ANSWERS },
 };
 
 export function serverGame(id: string): ServerGame {

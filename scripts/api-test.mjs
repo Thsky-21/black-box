@@ -13,6 +13,14 @@ const check = (label, cond, info) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// One accepted [key, value] for each real game in checkpoint 1, slots 0-3 (see server/answers/).
+const SOL = {
+  0: ["grid_state", "01212-03013-11302-02220-13030"],
+  1: ["escape_state", "P0:5,2|B1:1,0|B2:0,0|B3:0,3|B4:3,3|B5:5,3|B6:1,4|B7:0,5|B8:3,0|B9:4,3"],
+  2: ["mirror_config", "0,5:3|2,1:2|2,3:3|5,1:1|5,5:0"],
+  3: ["picross_state", "1111010011111111000111111"],
+};
+
 function client() {
   const jar = {};
   return {
@@ -48,7 +56,7 @@ check("too-short name rejected", r.status === 400, r);
 r = await B.call("POST", "/api/team", { name: nameB });
 check("register B", r.status === 200, r);
 
-r = await A.call("POST", "/api/answer", { slot: 0, key: "final", value: "BLACKBOX" });
+r = await A.call("POST", "/api/answer", { slot: 0, key: SOL[0][0], value: SOL[0][1] });
 check("answer before start refused", r.status === 409 && r.data.error === "not-started", r);
 
 // no JSON content type
@@ -61,19 +69,19 @@ const started = r.data.startedAt;
 r = await A.call("POST", "/api/start");
 check("start is idempotent", r.data.startedAt === started, r.data);
 
-r = await A.call("POST", "/api/answer", { slot: 1, key: "final", value: "BLACKBOX" });
+r = await A.call("POST", "/api/answer", { slot: 1, key: SOL[1][0], value: SOL[1][1] });
 check("answering a future slot refused", r.status === 409 && r.data.error === "wrong-slot", r);
 r = await A.call("POST", "/api/answer", { slot: 0, key: "nope", value: "x" });
 check("unknown key refused", r.status === 400 && r.data.error === "bad-key", r);
-r = await A.call("POST", "/api/answer", { slot: 0, key: "final", value: "wrong" });
+r = await A.call("POST", "/api/answer", { slot: 0, key: SOL[0][0], value: "wrong" });
 check("wrong answer → correct:false only", r.status === 200 && r.data.correct === false && Object.keys(r.data).length === 1, r);
-r = await A.call("POST", "/api/answer", { slot: 0, key: "final", value: "  blackbox " });
+r = await A.call("POST", "/api/answer", { slot: 0, key: SOL[0][0], value: "  " + SOL[0][1].toLowerCase() + " " });
 check("correct answer (normalised) completes game", r.data.correct === true && r.data.completed === true, r);
 r = await A.call("GET", "/api/state");
 check("score 50, phase volunteer", r.data.score === 50 && r.data.phase === "volunteer" && r.data.completed === 1, r.data);
-r = await A.call("POST", "/api/answer", { slot: 0, key: "final", value: "BLACKBOX" });
+r = await A.call("POST", "/api/answer", { slot: 0, key: SOL[0][0], value: SOL[0][1] });
 check("re-answering a completed game does not re-score", r.status === 409, r);
-r = await A.call("POST", "/api/answer", { slot: 1, key: "final", value: "BLACKBOX" });
+r = await A.call("POST", "/api/answer", { slot: 1, key: SOL[1][0], value: SOL[1][1] });
 check("next game blocked until volunteer continue", r.status === 409 && r.data.error === "awaiting-volunteer", r);
 r = await A.call("POST", "/api/continue", { slot: 0 });
 check("continue after volunteer", r.status === 200 && r.data.phase === "playing" && r.data.acked === 1 && r.data.current.slot === 1, r.data);
@@ -81,7 +89,7 @@ r = await A.call("POST", "/api/continue", { slot: 0 });
 check("continue is idempotent", r.status === 200 && r.data.acked === 1, r.data);
 
 for (const s of [1, 2, 3]) {
-  await A.call("POST", "/api/answer", { slot: s, key: "final", value: "blackbox" });
+  await A.call("POST", "/api/answer", { slot: s, key: SOL[s][0], value: SOL[s][1] });
   await A.call("POST", "/api/continue", { slot: s });
 }
 r = await A.call("GET", "/api/state");
@@ -115,9 +123,9 @@ check("parallel correct submits score once (275)", r.data.score === 275, { score
 // brute-force cooldown on B
 await B.call("POST", "/api/start");
 let last;
-for (let i = 0; i < 5; i++) last = await B.call("POST", "/api/answer", { slot: 0, key: "final", value: "guess" + i });
+for (let i = 0; i < 5; i++) last = await B.call("POST", "/api/answer", { slot: 0, key: SOL[0][0], value: "guess" + i });
 check("5th wrong in a row → cooldown", last.data.correct === false && last.data.cooldownMs === 15000, last.data);
-r = await B.call("POST", "/api/answer", { slot: 0, key: "final", value: "BLACKBOX" });
+r = await B.call("POST", "/api/answer", { slot: 0, key: SOL[0][0], value: SOL[0][1] });
 check("even the right answer is refused during cooldown", r.data.correct === false && r.data.cooldownMs > 0, r.data);
 
 // violations
@@ -128,7 +136,7 @@ check("burst of events debounced", r.data.counted === false && r.data.violations
 await sleep(2700);
 r = await B.call("POST", "/api/violation", { kind: "fullscreen" });
 check("violation 2 = eliminated", r.data.eliminated === true && r.data.violations === 2, r.data);
-r = await B.call("POST", "/api/answer", { slot: 0, key: "final", value: "BLACKBOX" });
+r = await B.call("POST", "/api/answer", { slot: 0, key: SOL[0][0], value: SOL[0][1] });
 check("eliminated team refused", r.status === 403 && r.data.error === "eliminated", r);
 
 // admin

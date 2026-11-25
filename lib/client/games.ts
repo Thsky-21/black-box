@@ -10,6 +10,10 @@ import "@/games/demo-blackbox/game.css";
 import "@/games/bb-sealed-gates/game.css";
 import "@/games/bb-ohm-sweet-ohm/game.css";
 import "@/games/bb-heartbeat/game.css";
+import "@/games/01-server-routing/game.css";
+import "@/games/02-data-escape/game.css";
+import "@/games/03-laser-bounce/game.css";
+import "@/games/04-micro-picross/game.css";
 
 export type GameMeta = {
   id: string;
@@ -41,6 +45,10 @@ const LOADERS: Record<string, () => Promise<unknown>> = {
   "bb-sealed-gates": () => import("@/games/bb-sealed-gates/index.js"),
   "bb-ohm-sweet-ohm": () => import("@/games/bb-ohm-sweet-ohm/index.js"),
   "bb-heartbeat": () => import("@/games/bb-heartbeat/index.js"),
+  "01-server-routing": () => import("@/games/01-server-routing/index.js"),
+  "02-data-escape": () => import("@/games/02-data-escape/index.js"),
+  "03-laser-bounce": () => import("@/games/03-laser-bounce/index.js"),
+  "04-micro-picross": () => import("@/games/04-micro-picross/index.js"),
 };
 
 export async function loadGame(id: string): Promise<GameModule> {
