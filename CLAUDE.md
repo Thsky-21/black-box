@@ -2,6 +2,41 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Session handoff: current state (last updated 2026-11-25)
+
+Read this first when starting a new session.
+
+**Event:** 2026-11-26, about 1 hour, 25–30 teams playing on separate computers in one venue, a leaderboard on a projector. Deadline pressure is high: the site must be built, deployed and rehearsed before the event.
+
+**Done so far**
+- Reference site analysed: `BLACKBOX_ROUND2_REFERENCE.md`. To re-read the original source, run `curl -sL https://blackbox-round2.vercel.app/ -o <scratchpad>/index.html` (one ~4,400-line HTML file).
+- Collaboration set up: Akash = framework (Claude Code), Aayush = games (Antigravity). `games/GEMINI.md` (the games contract) and `games/_shared/theme.css` are pushed to `main`. Aayush has been told to build from the latest `games/GEMINI.md`, one `game/<game-id>` branch and PR per game.
+- Decided: Next.js App Router on Vercel, Upstash Redis only, no auth library, and all the rules in "Game structure & scoring", "Teams & leaderboard" and "Security rules" below.
+- **Not built yet:** the Next.js app, the API, the lobby, the play flow and the admin page. No games have arrived yet.
+
+**Open questions (ask Akash before building the affected parts)**
+1. Total timer length per team (covering all 3 checkpoints).
+2. Hint cost: assumed **each** hint costs 25 points (all 3 = 75), so a Black Box solved after 2 hints nets 50. Not confirmed.
+3. Violations: assumed fullscreen exits and tab switches share **one** count (any 2 = eliminated, warn after the 1st). Not confirmed.
+4. JavaScript or TypeScript for the Next.js app (not discussed yet).
+5. What the lobby/finish screens say (event name/branding text), and what the admin page needs besides the leaderboard and "undo elimination" (e.g. reset a team, export results).
+
+**Next steps (planned order)**
+1. Scaffold the Next.js app at the repo root without touching `games/`. Load `games/_shared/theme.css` and the Google Fonts globally.
+2. Akash creates the Upstash Redis database in Vercel → Storage and sets `ADMIN_KEY`; pull env vars locally with `vercel env pull`.
+3. API route handlers: register team (httpOnly cookie), start timer, check answer (server-side judging with types `text`/`exact`/`pairs`/`circle`, rate limit), buy hint, report violation, leaderboard (admin), undo elimination (admin).
+4. Play flow: lobby (team name) → 3 checkpoints × 5 games → finish page. Header timer/progress, volunteer overlay, the `ctx` implementation from `games/GEMINI.md`, and anti-cheat.
+5. `/admin` projector leaderboard (polls ~5s) with admin actions.
+6. A game registry mapping checkpoint/slot → game id, plus a placeholder game so the flow works before Aayush's games arrive.
+7. Deploy, then rehearse with several devices and a phone hotspot.
+
+**How Akash likes to work**
+- Ask him the design questions before building. He guides decisions and answers them in batches.
+- Commit or push only when he asks. He sometimes pushes himself.
+- Explain trade-offs plainly and recommend one option. Keep the setup simple; he rejected extra complexity (no Supabase, no Clerk).
+
+**Environment notes:** Windows machine; `gh` CLI is not logged in, but `git push` to `origin` works (credential manager). The GitHub repo is private. Aayush's name is spelled "Aayush" in the docs; this has not been confirmed.
+
 ## Project status
 
 Early stage: the framework (app shell) has not been started, and no build tooling or tests exist yet. What is in the repo:
@@ -15,6 +50,43 @@ Early stage: the framework (app shell) has not been started, and no build toolin
 Remote: `origin` → https://github.com/Thsky-21/black-box.git, default branch `main`.
 
 **Stack (decided):** Next.js (App Router) deployed on Vercel. Route handlers under `app/api/` provide the team, checkpoint and leaderboard APIs, with **Upstash Redis** for storage (no other database, no auth library). Games stay as plain ES modules in the root `games/` folder. The framework loads them on the client with a dynamic `import()` and calls `mount(root, ctx)` (see `games/GEMINI.md`). Do not convert games into React components. Add the Next.js build/run commands below once the app is scaffolded.
+
+## Game structure & scoring (decided; replaces the reference's 8 checkpoints)
+
+- **3 checkpoints.** Each checkpoint = **4 mini games + 1 Black Box game**, played in that order. In total: 12 mini games and 3 Black Box games.
+- **Wording on the site:** always say **"checkpoint"** (e.g. "Checkpoint 2 of 3 · Game 3 of 5"). Never use the word "round" in the UI.
+- **Points:** each mini game = **50**, each Black Box game = **100**. Maximum without hints = 12×50 + 3×100 = **900**.
+- **Black Box game** = a logic puzzle from electronics. Inside it, a team may **buy up to 3 hints, each costing 25 points**. Points are deducted on the server immediately, so buying hints also lowers the team's leaderboard position. Hint text is stored and served only by the server, revealed one at a time on purchase. A team that can't afford a hint can't buy it (score never goes below 0).
+- **Ranking:** total points (descending), then **whoever reached that score first** (earlier `lastScoreAt` wins). The server sets `lastScoreAt` every time a team's points change upward. Computing this on read for ~30 teams adds no meaningful Redis load.
+- **Timer:** each team starts on its own and has its **own timer that runs continuously through the whole game** (total duration still to be decided). The server stores the start time and enforces the deadline; the client timer only displays it.
+- **Anti-cheat:** exiting fullscreen **or** switching tab/window counts as a violation. **2 violations = eliminated** (warn on the first). Only an admin can undo an elimination from the admin page. Violation counts and elimination live on the server.
+- **Volunteer step:** teams click "Got the piece — Continue" themselves (no PIN).
+
+## Teams & leaderboard (decided)
+
+- **Storage: Upstash Redis only** (free tier, provisioned through Vercel → Storage). Do not add Supabase or any other database. Expected load is 25–30 teams for one hour, well under 10k Redis commands, which is a tiny fraction of the 500k/month free tier.
+- **No auth library.** Each team enters a team name in the lobby. The server rejects duplicate names and sets a random team token in an httpOnly cookie (see Security).
+- **Admin access = one shared password** in the `ADMIN_KEY` env var. It protects the leaderboard API, the admin actions (e.g. undo elimination) and the `/admin` projector page. The projector page polls the leaderboard every ~5s.
+- **The server records times itself** (never trust client timestamps). Writes must be atomic Redis operations and idempotent: completing the same game twice, or buying the same hint twice, must not double-count.
+
+## Security rules (MANDATORY)
+
+Anything sent to the browser can be read by a player, so correctness must never depend on hiding things in client code.
+
+1. **Answers live only on the server**, in server-only modules (e.g. `server/answers/<game-id>.js`) guarded with `import 'server-only'`. During integration, move each game's `answers.js` there; it must never be imported by client code or end up in a client bundle. Black Box hint texts are treated the same way. Keep the GitHub repo **private**.
+2. **The server checks every answer.** `ctx.checkAnswer(key, value)` calls `POST /api/answer`. The server normalises the input (trim, case) and replies only `{ correct: boolean }`, never the answer and never "how close".
+3. **Only the server awards points.** A game is marked complete only when the server has seen all of its answer keys solved correctly. The client never tells the server "I finished" or "I scored".
+4. **Brute-force protection:** limit attempts per team per answer key (e.g. a 30s cooldown after 5 wrong tries in a row), stored in Redis.
+5. **Timer and elimination are server-enforced.** The server stores each team's start time and rejects answers after the deadline. Violations are reported to the server, which counts them and sets the eliminated flag; an eliminated team's requests are refused until an admin undoes it.
+6. **Team identity = random token in an httpOnly, Secure, SameSite cookie**, set by the server after the team-name step. Scripts on the page can't read it, and it survives an accidental tab close.
+7. **The admin password stays server-side**: `ADMIN_KEY` env var, never `NEXT_PUBLIC_*`, compared on the server with a constant-time check, login attempts rate-limited, HTTPS only (Vercel default).
+8. **No leaks:** no production browser source maps (Next.js default), and never put answers or hints in error messages, logs or API responses.
+
+Action-based games (card matching, spot the difference, sequences) also go through `ctx.checkAnswer`: they send the action (e.g. a card pair, or click coordinates) and the server decides. Client-side anti-cheat (fullscreen/tab detection, key blocking) is a deterrent only; volunteers supervising the room are the real defence.
+
+## Event reliability
+
+Event reliability requirements: deploy and rehearse with several devices the day before; keep the Upstash dashboard open during the event as a fallback view; volunteers keep a paper log of puzzle pieces as a last-resort backup.
 
 ## Commands
 
@@ -45,13 +117,13 @@ Two people work on this repo with different AI tools. Respect the ownership boun
 
 - **`games/GEMINI.md` is the contract with the games side.** It defines the folder layout, the `mount(root, ctx)` game interface, the CSS scoping rules and the git workflow Aayush follows. If the framework's needs change (e.g. a new `ctx` method), update `games/GEMINI.md` in the same commit and tell Aayush, so both sides stay in sync.
 - **Integrating a game:** Aayush opens a pull request from a `game/<game-id>` branch. Review it against the `games/GEMINI.md` checklist (only touches its own folder, exports `meta` + `mount`, CSS scoped under `.game-<id>`, answers in `answers.js`, calls `ctx.complete()` exactly once). Then add it to the framework's game registry, which fixes its checkpoint order.
-- **The framework provides, games never do:** the "Checkpoint N of 8" label and H1 (from the game's `meta`), the timer, progress pills, volunteer overlay, checkpoint-complete banner, `sessionStorage` access, fullscreen/anti-cheat, and navigation between checkpoints.
+- **The framework provides, games never do:** the "Checkpoint N of 3 · Game M of 5" label and H1 (from the game's `meta`), the timer, progress pills, volunteer overlay, checkpoint-complete banner, `sessionStorage` access, fullscreen/anti-cheat, and navigation between checkpoints.
 - **The shared theme is defined in `games/GEMINI.md` §11** and lives at `games/_shared/theme.css`; it provides the design tokens, `bb-` utility classes and `bb-` keyframes. The framework should load the same file rather than duplicate the tokens. If you change the theme, update `games/GEMINI.md` §11 and `theme.css` together.
 - The framework must implement the `ctx` object exactly as specified in `games/GEMINI.md`, including cleanup through `ctx.signal` and calling the returned `unmount()` when leaving a game.
 
 ## Goal
 
-Build a timed, multi-checkpoint puzzle event website for a tech fest, modelled on https://blackbox-round2.vercel.app/. `BLACKBOX_ROUND2_REFERENCE.md` is the design spec. Read it before designing or implementing anything. It covers:
+Build a timed, multi-checkpoint puzzle event website for a tech fest, modelled on https://blackbox-round2.vercel.app/. `BLACKBOX_ROUND2_REFERENCE.md` is the design spec for look, feel and mechanics, but our **structure, scoring and anti-cheat rules are the ones in "Game structure & scoring" above**, not the reference's 8 checkpoints / 45 minutes / 3 strikes. Read the reference before designing or implementing anything. It covers:
 
 - the flow (lobby → 8 sequential checkpoints → finish page, 45-minute timer, elimination states)
 - the visual system (dark neon palette tokens, Space Grotesk + JetBrains Mono, purple/teal duality, CRT terminal styling)
