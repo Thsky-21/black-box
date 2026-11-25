@@ -149,7 +149,7 @@ function Sandbox({ slot, title, onBack, onExit }: { slot: Slot; title?: string; 
         {solved && (
           <div className="gt-solved" role="status">
             <strong>✅ Solved: the game called ctx.complete()</strong>
-            <span>Teams would now see the volunteer screen.</span>
+            <span>Teams would now see the &ldquo;Solved&rdquo; box with Continue.</span>
             <button className="ad-btn is-green" onClick={restart}>↻ Play again</button>
           </div>
         )}

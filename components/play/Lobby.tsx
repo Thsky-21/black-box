@@ -5,11 +5,11 @@ import { api, HttpError, type PlayerState } from "@/lib/client/api";
 
 const ERRORS: Record<string, string> = {
   "name-taken": "That team name is already taken. Pick another one. (Moved laptops? Use a rejoin code below.)",
-  "registration-closed": "Registration is closed. Raise your hand for a volunteer.",
+  "registration-closed": "Registration is closed. Please speak to an organiser.",
   "bad-name-length": "Team names must be 2 to 24 characters.",
   "bad-name-chars": "Use letters, numbers, spaces and . _ - & ' ! only.",
   "bad-name": "Enter a team name.",
-  "bad-rejoin": "That name and code don't match, or the code has expired. Ask a volunteer for a new code.",
+  "bad-rejoin": "That name and code don't match, or the code has expired. Ask an organiser for a new code.",
 };
 
 export function CircuitArt() {
@@ -87,7 +87,7 @@ export function Lobby({ onJoined }: { onJoined: (s: PlayerState) => void }) {
         ) : (
           <>
             <h2>Rejoin on this laptop</h2>
-            <p className="fw-muted">Your team keeps its score and progress. A volunteer gives you a 6-digit code from the control desk.</p>
+            <p className="fw-muted">Your team keeps its score and progress. An organiser gives you a 6-digit code from the control desk.</p>
             <label className="fw-field">
               <span>Team name</span>
               <input className="bb-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={TEAM_NAME_MAX} autoComplete="off" spellCheck={false} autoFocus />

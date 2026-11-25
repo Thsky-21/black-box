@@ -15,9 +15,7 @@ import { store } from "./store";
 const K = {
   names: "bb:names", //                      HASH nameLower → teamId
   settings: "bb:settings", //                HASH regClosed
-  log: "bb:log", //                          LIST of JSON events (newest first)
   team: (id: string) => `bb:team:${id}`, //  HASH team fields (see Team)
-  token: (t: string) => `bb:token:${t}`, //  STRING → teamId
   done: (id: string) => `bb:done:${id}`, //  HASH slot → completedAt
   ack: (id: string) => `bb:ack:${id}`, //    HASH slot → volunteer step continued at
   solved: (id: string, s: number) => `bb:solved:${id}:${s}`, //            SET of solved answer keys
@@ -83,22 +81,22 @@ export async function getTeam(id: string) {
   return parseTeam(await store().hgetall(K.team(id)));
 }
 
-export async function getTeamByToken(token: string | undefined) {
-  if (!token || token.length > 100) return null;
-  const id = await store().get(K.token(token));
-  if (!id) return null;
+/**
+ * The team cookie is "<teamId>.<secret>", so identifying a team costs one HGETALL
+ * (no separate token → id lookup). The secret is compared in constant time.
+ */
+export const teamCookieValue = (t: Pick<Team, "id" | "token">) => `${t.id}.${t.token}`;
+
+export async function getTeamByToken(cookie: string | undefined) {
+  if (!cookie || cookie.length > 100) return null;
+  const dot = cookie.indexOf(".");
+  if (dot < 1) return null;
+  const id = cookie.slice(0, dot);
+  const secret = cookie.slice(dot + 1);
+  if (!/^[0-9a-f]{1,32}$/.test(id)) return null;
   const t = await getTeam(id);
-  return t && t.token === token ? t : null;
-}
-
-export async function logEvent(msg: string) {
-  const s = store();
-  await s.lpush(K.log, JSON.stringify({ t: Date.now(), msg }));
-  await s.ltrim(K.log, 0, 199);
-}
-
-export async function readLog(n = 60): Promise<{ t: number; msg: string }[]> {
-  return (await store().lrange(K.log, 0, n - 1)).map((x) => JSON.parse(x));
+  if (!t || secret.length !== t.token.length) return null;
+  return timingSafeEqual(Buffer.from(secret), Buffer.from(t.token)) ? t : null;
 }
 
 // ── settings ──────────────────────────────────────────────────────────────────
@@ -108,7 +106,6 @@ export async function registrationOpen() {
 
 export async function setRegistrationOpen(open: boolean) {
   await store().hset(K.settings, { regClosed: open ? "0" : "1" });
-  await logEvent(`Admin ${open ? "opened" : "closed"} registration`);
 }
 
 // ── derived state ─────────────────────────────────────────────────────────────
@@ -192,9 +189,8 @@ export async function registerTeam(rawName: unknown) {
   if (!(await s.hsetnx(K.names, name.toLowerCase(), id))) throw new ApiError(409, "name-taken");
   const token = newToken();
   await s.hset(K.team(id), { id, name, token, createdAt: Date.now(), score: 0, violations: 0, completed: 0, acked: 0, hintsUsed: 0, extraMs: 0 });
-  await s.set(K.token(token), id);
-  await logEvent(`Team "${name}" registered`);
-  return { team: (await getTeam(id))!, token };
+  const team = (await getTeam(id))!;
+  return { team, token: teamCookieValue(team) };
 }
 
 /** Moves a team to a new browser using a one-time code issued from the admin page. */
@@ -216,24 +212,21 @@ export async function rejoinTeam(rawName: unknown, rawCode: unknown) {
     throw new ApiError(403, "bad-rejoin");
   }
   const token = newToken();
-  await s.del(K.token(t.token), K.rejoinFail(t.id));
+  await s.del(K.rejoinFail(t.id));
   await s.hset(K.team(t.id), { token });
   await s.hdel(K.team(t.id), "rejoinCode", "rejoinExp");
-  await s.set(K.token(token), t.id);
-  await logEvent(`Team "${t.name}" rejoined on a new device`);
-  return { team: (await getTeam(t.id))!, token };
+  const team = (await getTeam(t.id))!;
+  return { team, token: teamCookieValue(team) };
 }
 
 // ── play ──────────────────────────────────────────────────────────────────────
 export async function startTimer(t: Team) {
   if (t.eliminated) throw new ApiError(403, "eliminated");
-  if (await store().hsetnx(K.team(t.id), "startedAt", Date.now())) {
-    await logEvent(`Team "${t.name}" started`);
-  }
+  await store().hsetnx(K.team(t.id), "startedAt", Date.now());
   return (await getTeam(t.id))!;
 }
 
-async function completeSlot(t: Team, slot: number, points: number, why: string) {
+async function completeSlot(t: Team, slot: number, points: number) {
   const s = store();
   const now = Date.now();
   if (!(await s.hsetnx(K.done(t.id), String(slot), now))) return false; // already completed
@@ -243,8 +236,6 @@ async function completeSlot(t: Team, slot: number, points: number, why: string) 
     await s.hset(K.team(t.id), { lastScoreAt: now });
   }
   if (completed >= TOTAL_SLOTS) await s.hset(K.team(t.id), { finishedAt: now });
-  const d = SLOTS[slot];
-  await logEvent(`Team "${t.name}" ${why} checkpoint ${d.checkpoint} game ${d.game}${points ? ` (+${points})` : ""}`);
   return true;
 }
 
@@ -267,7 +258,7 @@ export async function submitAnswer(t: Team, rawSlot: unknown, rawKey: unknown, v
     const limit = WRONG_LIMITS[ruleKind(rule)];
     if (limit) {
       const n = await s.incr(K.wrong(t.id, slot, key));
-      await s.pexpire(K.wrong(t.id, slot, key), 10 * 60 * 1000);
+      if (n === 1) await s.pexpire(K.wrong(t.id, slot, key), 10 * 60 * 1000);
       if (n >= limit.tries) {
         await s.set(K.cool(t.id, slot, key), "1", { px: limit.cooldownMs });
         await s.del(K.wrong(t.id, slot, key));
@@ -287,9 +278,12 @@ export async function submitAnswer(t: Team, rawSlot: unknown, rawKey: unknown, v
   if (keySolved) {
     await s.sadd(K.solved(t.id, slot), key);
     if ((await s.scard(K.solved(t.id, slot))) >= answerKeys(def.gameId).length) {
-      completed = await completeSlot(t, slot, POINTS[def.kind], "solved");
+      completed = await completeSlot(t, slot, POINTS[def.kind]);
     }
   }
+  // On the solving answer, send the new state along so the browser can show the
+  // "Solved" box straight away instead of making a second request for it.
+  if (completed) return { correct: true, completed, state: await publicState((await getTeam(t.id))!) };
   return { correct: true, completed };
 }
 
@@ -316,7 +310,6 @@ export async function buyHint(t: Team, rawSlot: unknown) {
     return { ok: false, reason: "no-points" as const };
   }
   await s.hincrby(K.team(t.id), "hintsUsed", 1);
-  await logEvent(`Team "${t.name}" bought hint ${n} in checkpoint ${def.checkpoint} (−${cost})`);
   return { ok: true, index: n, cost, hint: hints[n - 1], score };
 }
 
@@ -334,9 +327,7 @@ export async function reportViolation(t: Team, kind: unknown) {
   if (violations >= MAX_VIOLATIONS) {
     await s.hset(K.team(t.id), { eliminated: "1", eliminatedAt: Date.now() });
     eliminated = true;
-    await logEvent(`⚠ Team "${t.name}" ELIMINATED (${label}, violation ${violations})`);
   } else {
-    await logEvent(`Team "${t.name}" warned: ${label} (violation ${violations})`);
   }
   return { violations, eliminated, counted: true };
 }
@@ -399,7 +390,6 @@ export async function adminAction(action: unknown, body: Record<string, unknown>
       const t = await mustGetTeam(body.teamId);
       await s.hset(K.team(t.id), { eliminated: "0", violations: 0 });
       await s.hdel(K.team(t.id), "eliminatedAt");
-      await logEvent(`Admin reinstated "${t.name}" (violations reset)`);
       return {};
     }
 
@@ -408,7 +398,6 @@ export async function adminAction(action: unknown, body: Record<string, unknown>
       const minutes = Number(body.minutes);
       if (!Number.isFinite(minutes) || minutes === 0 || Math.abs(minutes) > 60) throw new ApiError(400, "bad-minutes");
       await s.hincrby(K.team(t.id), "extraMs", Math.round(minutes * 60_000));
-      await logEvent(`Admin gave "${t.name}" ${minutes > 0 ? "+" : ""}${minutes} min`);
       return {};
     }
 
@@ -418,7 +407,6 @@ export async function adminAction(action: unknown, body: Record<string, unknown>
       if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 1000) throw new ApiError(400, "bad-delta");
       await s.hincrby(K.team(t.id), "score", delta);
       if (delta > 0) await s.hset(K.team(t.id), { lastScoreAt: Date.now() });
-      await logEvent(`Admin adjusted "${t.name}" score by ${delta > 0 ? "+" : ""}${delta}`);
       return {};
     }
 
@@ -427,7 +415,7 @@ export async function adminAction(action: unknown, body: Record<string, unknown>
       const t = await mustGetTeam(body.teamId);
       if (t.completed >= TOTAL_SLOTS) throw new ApiError(409, "finished");
       if (t.acked < t.completed) throw new ApiError(409, "awaiting-volunteer");
-      await completeSlot(t, t.completed, 0, "was skipped past (admin)");
+      await completeSlot(t, t.completed, 0);
       return {};
     }
 
@@ -436,7 +424,6 @@ export async function adminAction(action: unknown, body: Record<string, unknown>
       const code = String(randomInt(100000, 1000000));
       await s.hset(K.team(t.id), { rejoinCode: code, rejoinExp: Date.now() + REJOIN_CODE_TTL_MS });
       await s.del(K.rejoinFail(t.id));
-      await logEvent(`Admin issued a rejoin code for "${t.name}"`);
       return { code, expiresInMin: REJOIN_CODE_TTL_MS / 60_000 };
     }
 
@@ -445,15 +432,13 @@ export async function adminAction(action: unknown, body: Record<string, unknown>
       await s.del(...perSlotKeys(t.id));
       await s.hdel(K.team(t.id), "startedAt", "lastScoreAt", "eliminatedAt", "finishedAt", "rejoinCode", "rejoinExp");
       await s.hset(K.team(t.id), { score: 0, violations: 0, eliminated: "0", completed: 0, acked: 0, hintsUsed: 0, extraMs: 0 });
-      await logEvent(`Admin reset "${t.name}" to the start`);
       return {};
     }
 
     case "deleteTeam": {
       const t = await mustGetTeam(body.teamId);
-      await s.del(...perSlotKeys(t.id), K.team(t.id), K.token(t.token));
+      await s.del(...perSlotKeys(t.id), K.team(t.id));
       await s.hdel(K.names, t.name.toLowerCase());
-      await logEvent(`Admin deleted team "${t.name}"`);
       return {};
     }
 

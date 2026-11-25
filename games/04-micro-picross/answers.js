@@ -1,14 +1,16 @@
 /**
  * 04-micro-picross — Server/Framework Answer Key
  *
- * 25-character row-major binary string representing the 5x5 retro floppy disk:
- *   1 1 1 1 0
- *   1 0 0 1 1
- *   1 1 1 1 1
- *   1 0 0 0 1
- *   1 1 1 1 1
+ * 49-character row-major binary string representing the 7x7 rogue sprite:
+ *   . . # # # . .
+ *   . # # # # # .
+ *   . . # . # . .
+ *   # # . . . # #
+ *   # # . . . # #
+ *   # . . # . . #
+ *   . # # . # # .
  */
 
 export const ANSWERS = {
-  picross_state: '1111010011111111000111111',
+  picross_state: '0011100011111000101001100011110001110010010110110',
 };

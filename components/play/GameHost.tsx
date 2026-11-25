@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CHECKPOINTS, GAMES_PER_CHECKPOINT, HINT_COSTS } from "@/lib/config";
 import type { Slot } from "@/lib/registry";
-import { api, formatClock, HttpError } from "@/lib/client/api";
+import { api, formatClock, HttpError, type PlayerState } from "@/lib/client/api";
 import { useNow } from "./hooks";
 import { loadGame, type GameCtx, type GameMeta, type HintResult } from "@/lib/client/games";
 
@@ -14,19 +14,21 @@ type Props = {
   /** sessionStorage key for ctx.progress (includes the start time, so an admin reset starts clean). */
   progressKey: string;
   onResync: () => void;
+  /** New state from the server (used when the solving answer already carries it). */
+  onState: (s: PlayerState) => void;
   onScore: (score: number) => void;
   toast: (text: string, kind?: "error") => void;
 };
 
 /** Mounts one plain-JS game with the ctx object from games/GEMINI.md §4. */
-export function GameHost({ slot, progressKey, onResync, onScore, toast }: Props) {
+export function GameHost({ slot, progressKey, onResync, onState, onScore, toast }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [meta, setMeta] = useState<GameMeta | null>(null);
   const [failed, setFailed] = useState(false);
   const [lockUntil, setLockUntil] = useState(0);
-  const cb = useRef({ onResync, onScore, toast });
+  const cb = useRef({ onResync, onState, onScore, toast });
   useEffect(() => {
-    cb.current = { onResync, onScore, toast };
+    cb.current = { onResync, onState, onScore, toast };
   });
 
   const { slot: index, gameId } = slot;
@@ -39,12 +41,15 @@ export function GameHost({ slot, progressKey, onResync, onScore, toast }: Props)
     let cancelled = false;
     let completed = false;
     let fallback = 0;
+    let solvedState: PlayerState | null = null; // sent by the server with the solving answer
 
     const finish = () => {
       if (completed || cancelled) return;
       completed = true;
       window.clearTimeout(fallback);
-      cb.current.onResync(); // server already recorded the completion → phase becomes "volunteer"
+      // The server already recorded the completion → phase is "volunteer" (the Solved box).
+      if (solvedState) cb.current.onState(solvedState);
+      else cb.current.onResync();
     };
 
     const onError = (e: unknown) => {
@@ -58,10 +63,14 @@ export function GameHost({ slot, progressKey, onResync, onScore, toast }: Props)
       complete: finish,
       async checkAnswer(key, value) {
         try {
-          const r = await api<{ correct: boolean; completed?: boolean; cooldownMs?: number }>("/api/answer", { slot: index, key, value });
+          const r = await api<{ correct: boolean; completed?: boolean; cooldownMs?: number; state?: PlayerState }>("/api/answer", { slot: index, key, value });
           if (r.cooldownMs && !cancelled) setLockUntil(Date.now() + r.cooldownMs);
-          // If a game forgets ctx.complete(), move on anyway once the server says it is done.
-          if (r.completed && !cancelled) fallback = window.setTimeout(finish, 3000);
+          if (r.completed && !cancelled) {
+            solvedState = r.state ?? null;
+            // Games call ctx.complete() after a ~1 s success animation; if one is slower
+            // or forgets, show the Solved box anyway.
+            fallback = window.setTimeout(finish, 1500);
+          }
           return r.correct === true;
         } catch (e) {
           onError(e);
@@ -133,7 +142,7 @@ export function GameHost({ slot, progressKey, onResync, onScore, toast }: Props)
       </div>
       {failed && (
         <div className="bb-feedback is-error fw-game-error">
-          This game failed to load. Raise your hand and a volunteer will help.
+          This game failed to load. Refresh the page; if it still fails, tell an organiser.
         </div>
       )}
       <div ref={rootRef} className="fw-game-root" />

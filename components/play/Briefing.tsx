@@ -44,7 +44,7 @@ export function Briefing({ st, onStarted }: { st: PlayerState; onStarted: (s: Pl
         <div className="bb-instructions">
           <div className="bb-rule"><span>🎯</span><span><strong>{CHECKPOINTS} checkpoints, played in order.</strong> Each has {GAMES_PER_CHECKPOINT - 1} mini games and ends with a <strong>Black Box game</strong>: a logic puzzle from electronics.</span></div>
           <div className="bb-rule"><span>🧠</span><span>Mini game = <strong>{POINTS.mini} pts</strong>, Black Box game = <strong>{POINTS.blackbox} pts</strong>. Stuck inside a Black Box? Buy up to 3 hints for <strong>{HINT_COSTS.join(", ")} pts</strong>. They come straight off your score.</span></div>
-          <div className="bb-rule"><span>✅</span><span>After every game, <strong>raise your hand</strong>: a volunteer hands you a puzzle piece. Then click <strong>&ldquo;Got the piece — Continue&rdquo;</strong>.</span></div>
+          <div className="bb-rule"><span>✅</span><span>Solve a game and the next one unlocks: click <strong>&ldquo;Continue to the next game&rdquo;</strong> to move on.</span></div>
           <div className="bb-rule"><span>🚨</span><span><strong>Stay in fullscreen and on this tab.</strong> Leaving fullscreen or switching tabs/windows earns a warning. The {MAX_VIOLATIONS === 2 ? "second" : `${MAX_VIOLATIONS}th`} time, your team is <strong>eliminated</strong>.</span></div>
           <div className="bb-rule"><span>⏱</span><span><strong>{minutes} minutes</strong> on your own timer. Ties go to the team that reached the score first. {WRONG_TRIES_BEFORE_LOCK} wrong answers in a row lock that question for <strong>{COOLDOWN_MS / 1000} seconds</strong>, so don&apos;t guess blindly.</span></div>
         </div>

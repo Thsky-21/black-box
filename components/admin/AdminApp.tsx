@@ -32,11 +32,12 @@ type Overview = {
   registrationOpen: boolean;
   timerMs: number;
   totalSlots: number;
-  log: { t: number; msg: string }[];
   teams: TeamRow[];
 };
 
-const POLL_MS = 5000;
+// Each poll costs ~(teams + 2) Redis commands, so poll only as often as is useful,
+// and not at all while the tab is hidden or the game sandbox is open.
+const POLL_MS = { control: 5000, projector: 10_000 } as const;
 
 type View = "control" | "projector" | "test";
 const viewOf = (hash: string): View => (hash === "#projector" ? "projector" : hash === "#test" ? "test" : "control");
@@ -44,7 +45,7 @@ const viewOf = (hash: string): View => (hash === "#projector" ? "projector" : ha
 const PHASE_LABEL: Record<Phase, string> = {
   ready: "Not started",
   playing: "Playing",
-  volunteer: "Needs piece",
+  volunteer: "Solved · next",
   finished: "Finished",
   timeup: "Time up",
   eliminated: "Eliminated",
@@ -54,7 +55,7 @@ const ERR: Record<string, string> = {
   "wrong-password": "Wrong password.",
   "too-many-attempts": "Too many wrong tries. Wait 10 minutes.",
   "admin-not-configured": "ADMIN_KEY is not set on the server (Vercel → Settings → Environment Variables).",
-  "awaiting-volunteer": "The team is on the volunteer screen. They must click Continue first.",
+  "awaiting-volunteer": "The team is on the Solved screen. They must click Continue first.",
   finished: "The team has already finished.",
   "bad-minutes": "Enter minutes between -60 and 60.",
   "bad-delta": "Enter a whole number of points.",
@@ -277,11 +278,12 @@ export default function AdminApp() {
   }, []);
 
   useEffect(() => {
-    const first = setTimeout(() => void load(), 0);
-    // No polling while testing a game (saves Redis commands; the overview isn't on screen).
-    const id = setInterval(() => { if (location.hash !== "#test") void load(); }, POLL_MS);
-    return () => { clearTimeout(first); clearInterval(id); };
-  }, [load]);
+    if (view === "test") return; // the overview isn't on screen
+    const id = setInterval(() => { if (document.visibilityState === "visible") void load(); }, POLL_MS[view]);
+    const onVis = () => { if (document.visibilityState === "visible") void load(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { clearInterval(id); document.removeEventListener("visibilitychange", onVis); };
+  }, [load, view]);
 
   useEffect(() => {
     const apply = () => setView(viewOf(location.hash));
@@ -290,8 +292,9 @@ export default function AdminApp() {
       if (location.hash !== "#test") void load();
     };
     apply();
+    const first = setTimeout(() => void load(), 0); // also checks the admin cookie
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    return () => { clearTimeout(first); window.removeEventListener("hashchange", sync); };
   }, [load]);
 
   useEffect(() => {
@@ -320,9 +323,8 @@ export default function AdminApp() {
   }, [teams, filter]);
   const count = (p: Phase) => teams.filter((t) => t.phase === p).length;
   const eliminated = teams.filter((t) => t.phase === "eliminated");
-  const queue = teams.filter((t) => t.phase === "volunteer");
   const openTeam = teams.find((t) => t.id === openId) ?? null;
-  const stale = lastOk > 0 && now - lastOk > 15_000;
+  const stale = lastOk > 0 && now - lastOk > 25_000;
 
   if (auth === "checking") return <div className="fw-center"><div className="fw-spinner" /></div>;
   if (auth === "no") return <>{msg && <div className="fw-toast is-error">{msg.text}</div>}<Login onDone={() => void load()} /></>;
@@ -356,7 +358,7 @@ export default function AdminApp() {
       <div className="ad-main">
         <div>
           <div className="ad-stats">
-            {([["Teams", teams.length], ["Not started", count("ready")], ["Playing", count("playing")], ["Need piece", count("volunteer")], ["Finished", count("finished")], ["Time up", count("timeup")], ["Eliminated", count("eliminated")]] as const).map(([l, v]) => (
+            {([["Teams", teams.length], ["Not started", count("ready")], ["Playing", count("playing") + count("volunteer")], ["Finished", count("finished")], ["Time up", count("timeup")], ["Eliminated", count("eliminated")]] as const).map(([l, v]) => (
               <div className="ad-stat" key={l}><div className="ad-stat__val">{v}</div><div className="ad-stat__lbl">{l}</div></div>
             ))}
           </div>
@@ -369,17 +371,6 @@ export default function AdminApp() {
                   <span className="ad-qitem" key={t.id}>{t.name} <small>{t.violations} viol.</small>
                     <button className="ad-btn is-green" onClick={() => act("reinstate", { teamId: t.id })}>Reinstate</button>
                   </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {queue.length > 0 && (
-            <div className="ad-alert is-teal">
-              <div className="ad-alert__title">🙋 Waiting for a puzzle piece ({queue.length})</div>
-              <div className="ad-alert__items">
-                {queue.map((t) => (
-                  <span className="ad-qitem" key={t.id} style={{ paddingRight: 12 }}>{t.name} <small>piece {t.completed}{t.game === 1 && t.completed % 5 === 0 ? ` · CP${t.checkpoint - 1} done` : ""}</small></span>
                 ))}
               </div>
             </div>
@@ -424,24 +415,13 @@ export default function AdminApp() {
 
         <div className="ad-side">
           <div className="ad-panel">
-            <h3>Activity</h3>
-            <div className="ad-log">
-              {data.log.length === 0 && <div className="fw-muted">Nothing yet.</div>}
-              {data.log.map((l, i) => (
-                <div key={`${l.t}-${i}`} className={/solved checkpoint \d game 5|reinstated/.test(l.msg) ? "is-good" : /ELIMINATED|deleted|reset "/.test(l.msg) ? "is-bad" : ""}>
-                  <time>{clock(l.t)}</time>{l.msg}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="ad-panel">
             <h3>Quick guide</h3>
             <ul className="ad-help">
               <li><strong>Click a team</strong> to manage it: extra time, score fix, skip a broken game, rejoin code, reset.</li>
               <li><strong>Laptop died?</strong> Manage → Rejoin code. The team opens the site on the new laptop → &ldquo;Rejoin with a code&rdquo;.</li>
               <li><strong>Red buttons</strong> need a second tap within 3 seconds.</li>
               <li><strong>Projector:</strong> open this page on the projector laptop → Projector view → ⛶ Fullscreen.</li>
-              <li>If this page says <strong>CONNECTION LOST</strong>, use the Upstash dashboard and the paper log.</li>
+              <li>If this page says <strong>CONNECTION LOST</strong>, use the Upstash dashboard.</li>
             </ul>
           </div>
         </div>

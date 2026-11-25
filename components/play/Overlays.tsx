@@ -16,8 +16,8 @@ function Stats({ items }: { items: [string, string | number][] }) {
   );
 }
 
-/** "Raise your hand" after each solved game. The next game stays locked server-side until Continue. */
-export function VolunteerOverlay({ st, onContinued, onResync }: { st: PlayerState; onContinued: (s: PlayerState) => void; onResync: () => void }) {
+/** "Solved!" box after each game. The next game stays locked server-side until Continue. */
+export function SolvedOverlay({ st, onContinued, onResync }: { st: PlayerState; onContinued: (s: PlayerState) => void; onResync: () => void }) {
   const [busy, setBusy] = useState(false);
   const done = SLOTS[st.acked];
   const cpEnd = done.game === GAMES_PER_CHECKPOINT;
@@ -37,7 +37,7 @@ export function VolunteerOverlay({ st, onContinued, onResync }: { st: PlayerStat
   return (
     <div className="fw-overlay" role="dialog" aria-modal="true">
       <div className="fw-overlay__inner">
-        <div className="fw-overlay__emoji is-bounce">🙋</div>
+        <div className="fw-overlay__emoji is-bounce">✅</div>
         <h2 className="fw-overlay__title is-green">Solved!</h2>
         {cpEnd && (
           <div className="fw-cp-banner">
@@ -46,12 +46,12 @@ export function VolunteerOverlay({ st, onContinued, onResync }: { st: PlayerStat
           </div>
         )}
         <p className="fw-overlay__text">
-          <strong>Raise your hand.</strong> A volunteer will bring your puzzle piece. Click continue once you have it.
+          Answer verified. {last ? "That was the last game." : <>The <strong>next game is unlocked</strong>.</>}
         </p>
-        <div className="fw-piece">PIECE {st.acked + 1} / {st.totalSlots} · {st.score} PTS</div>
+        <div className="fw-piece">GAME {st.acked + 1} / {st.totalSlots} SOLVED · {st.score} PTS</div>
         <div>
           <button className="bb-btn bb-btn--green" onClick={next} disabled={busy}>
-            {busy ? "…" : "Got the piece — Continue"}
+            {busy ? "…" : last ? "See your result →" : "Continue to the next game →"}
           </button>
         </div>
       </div>
@@ -114,7 +114,7 @@ export function EliminatedOverlay({ st }: { st: PlayerState }) {
         <h2 className="fw-overlay__title is-red">Eliminated</h2>
         <p className="fw-overlay__text">
           Your team left fullscreen or switched away from this tab <strong>{st.violations} times</strong>. If it was an accident,
-          raise your hand: only an organiser can reinstate you. This screen updates by itself.
+          speak to an organiser: only they can reinstate your team. This screen updates by itself.
         </p>
         <Stats items={[["Score", st.score], ["Games solved", `${st.completed}/${st.totalSlots}`]]} />
       </div>
@@ -132,8 +132,7 @@ export function Finish({ st }: { st: PlayerState }) {
         <div className="bb-label">Team {st.name}</div>
         <h1 className="fw-finish__title">Black Box cracked!</h1>
         <p className="bb-subtitle" style={{ marginBottom: 0 }}>
-          You worked out what was inside all {st.totalSlots} games. Hand your puzzle pieces to a volunteer and watch the
-          projector for the final standings.
+          You worked out what was inside all {st.totalSlots} games. Watch the projector for the final standings.
         </p>
         <Stats items={[["Final score", st.score], ["Time taken", took], ["Games solved", `${st.completed}/${st.totalSlots}`]]} />
       </div>

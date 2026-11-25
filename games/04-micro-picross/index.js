@@ -9,7 +9,7 @@ export const meta = {
 };
 
 /**
- * Serialize the 5x5 cell state array into a 25-char binary string ('1' = filled, '0' = empty/marked).
+ * Serialize the NxN cell state array into an N*N-char binary string ('1' = filled, '0' = empty/marked).
  */
 function serializePicrossState(cells) {
   return cells.map((v) => (v === 1 ? '1' : '0')).join('');
@@ -76,8 +76,8 @@ export function mount(root, ctx) {
     return id;
   }
 
-  // Build 6x6 grid (top-left corner + 5 col clues, then 5 rows of [row clue + 5 cells])
-  let matrixHtml = `<div class="mp-corner">5×5</div>`;
+  // Build the (N+1)x(N+1) grid: top-left corner + N col clues, then N rows of [row clue + N cells]
+  let matrixHtml = `<div class="mp-corner">${size}×${size}</div>`;
 
   for (let c = 0; c < size; c++) {
     const nums = CONTENT.colClues[c].map((n) => `<span>${n}</span>`).join('');
@@ -136,7 +136,7 @@ export function mount(root, ctx) {
     </div>
 
     <div class="mp-stage-shell${solved ? ' is-solved' : ''}" data-stage-shell>
-      <div class="mp-matrix" role="grid" aria-label="5 by 5 Micro Picross Grid">
+      <div class="mp-matrix" role="grid" aria-label="${size} by ${size} Micro Picross Grid">
         ${matrixHtml}
       </div>
     </div>
@@ -225,7 +225,7 @@ export function mount(root, ctx) {
         solved = true;
         saveProgress();
         renderGrid();
-        setFeedback('success', 'Retro Floppy Disk bitmap decoded! Sector integrity verified.');
+        setFeedback('success', 'Rogue sprite reconstructed! Process isolated.');
         trackTimeout(() => {
           ctx.complete();
         }, 900);

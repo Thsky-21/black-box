@@ -7,7 +7,7 @@ import { GameHost } from "./GameHost";
 import { Header } from "./Header";
 import { useFullscreenSupported, useIsFullscreen } from "./hooks";
 import { Lobby } from "./Lobby";
-import { EliminatedOverlay, Finish, FullscreenGate, TimeUpOverlay, VolunteerOverlay } from "./Overlays";
+import { EliminatedOverlay, Finish, FullscreenGate, TimeUpOverlay, SolvedOverlay } from "./Overlays";
 
 type Mode = "loading" | "lobby" | "game" | "offline";
 type Toast = { text: string; kind?: "error"; id: number };
@@ -21,7 +21,7 @@ const POLL_MS: Partial<Record<PlayerState["phase"], number>> = {
 };
 
 /**
- * Player state machine: lobby → briefing → (game ⇄ volunteer)×15 → finish,
+ * Player state machine: lobby → briefing → (game ⇄ "Solved" box)×15 → finish,
  * or time-up / eliminated. The server is the source of truth; this only renders it.
  */
 export default function PlayApp() {
@@ -77,7 +77,7 @@ export default function PlayApp() {
     return () => clearTimeout(id);
   }, [toast]);
 
-  // ── anti-cheat (deterrent; volunteers are the real defence). Only while a game is on screen.
+  // ── anti-cheat (deterrent; supervision in the room is the real defence). Only while a game is on screen.
   const isFs = useIsFullscreen();
   const fsSupported = useFullscreenSupported();
   const playing = phase === "playing";
@@ -152,12 +152,13 @@ export default function PlayApp() {
               slot={st.current}
               progressKey={`bb:p:${st.startedAt}:${st.current.slot}`}
               onResync={refresh}
+              onState={apply}
               onScore={onScore}
               toast={showToast}
             />
           )}
         </main>
-        {st.phase === "volunteer" && <VolunteerOverlay st={st} onContinued={apply} onResync={refresh} />}
+        {st.phase === "volunteer" && <SolvedOverlay st={st} onContinued={apply} onResync={refresh} />}
         {st.phase === "timeup" && <TimeUpOverlay st={st} />}
         {st.phase === "eliminated" && <EliminatedOverlay st={st} />}
         {st.phase === "playing" && (needFs || warning > 0) && (

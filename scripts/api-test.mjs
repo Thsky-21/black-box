@@ -18,7 +18,7 @@ const SOL = {
   0: ["grid_state", "01212-03013-11302-02220-13030"],
   1: ["escape_state", "P0:5,2|B1:1,0|B2:0,0|B3:0,3|B4:3,3|B5:5,3|B6:1,4|B7:0,5|B8:3,0|B9:4,3"],
   2: ["mirror_config", "0,5:3|2,1:2|2,3:3|5,1:1|5,5:0"],
-  3: ["picross_state", "1111010011111111000111111"],
+  3: ["picross_state", "0011100011111000101001100011110001110010010110110"],
 };
 
 function client() {
@@ -47,6 +47,11 @@ const nameA = `Alpha ${uniq}`, nameB = `Bravo ${uniq}`;
 let r = await A.call("POST", "/api/team", { name: nameA });
 check("register A", r.status === 200 && r.data.phase === "ready" && r.data.name === nameA, r);
 check("team cookie is httpOnly token (not readable as JSON state)", !!A.jar.bb_team, A.jar);
+{
+  const [id, secret] = decodeURIComponent(A.jar.bb_team).split(".");
+  const forged = await fetch(BASE + "/api/state", { headers: { cookie: `bb_team=${id}.${secret.slice(0, -1)}${secret.at(-1) === "x" ? "y" : "x"}` } });
+  check("forged team cookie (right id, wrong secret) → 401", forged.status === 401, forged.status);
+}
 r = await B.call("POST", "/api/team", { name: nameA.toUpperCase() });
 check("duplicate name rejected (case-insensitive)", r.status === 409 && r.data.error === "name-taken", r);
 r = await A.call("POST", "/api/team", { name: "Something else" });
@@ -77,6 +82,7 @@ r = await A.call("POST", "/api/answer", { slot: 0, key: SOL[0][0], value: "wrong
 check("wrong answer → correct:false only", r.status === 200 && r.data.correct === false && Object.keys(r.data).length === 1, r);
 r = await A.call("POST", "/api/answer", { slot: 0, key: SOL[0][0], value: "  " + SOL[0][1].toLowerCase() + " " });
 check("correct answer (normalised) completes game", r.data.correct === true && r.data.completed === true, r);
+check("solving answer carries the new state (Solved box)", r.data.state?.phase === "volunteer" && r.data.state?.score === 50, r.data);
 r = await A.call("GET", "/api/state");
 check("score 50, phase volunteer", r.data.score === 50 && r.data.phase === "volunteer" && r.data.completed === 1, r.data);
 r = await A.call("POST", "/api/answer", { slot: 0, key: SOL[0][0], value: SOL[0][1] });
@@ -115,7 +121,7 @@ check("score 225", r.data.score === 225, r.data.score);
 await A.call("POST", "/api/continue", { slot: 4 });
 
 // parallel double-submit must only score once
-// slot 5 = mini-circuit-match: 9 card pairs; the last one is sent 3� in parallel
+// slot 5 = mini-circuit-match: 9 card pairs; the last one is sent 3� in parallel
 const PAIRS5 = [["k7", "k18"], ["k14", "k15"], ["k6", "k8"], ["k1", "k10"], ["k16", "k12"], ["k3", "k13"], ["k17", "k2"], ["k11", "k9"], ["k5", "k4"]];
 await A.call("POST", "/api/answer", { slot: 5, key: "pair", value: ["k7", "k2"] });
 for (const p of PAIRS5.slice(0, -1)) await A.call("POST", "/api/answer", { slot: 5, key: "pair", value: p });
@@ -152,7 +158,7 @@ check("admin login", r.status === 200 && !!admin.jar.bb_admin && admin.jar.bb_ad
 r = await admin.call("GET", "/api/admin/overview");
 const rowA = r.data.teams.find((t) => t.name === nameA), rowB = r.data.teams.find((t) => t.name === nameB);
 check("overview lists teams ranked", r.status === 200 && rowA.rank < rowB.rank && rowB.phase === "eliminated", { rowA, rowB });
-check("overview has activity log", r.data.log.some((l) => l.msg.includes("ELIMINATED")), r.data.log.slice(0, 3));
+check("overview has no activity log", !("log" in r.data), Object.keys(r.data));
 check("overview leaks no answers/hints", !JSON.stringify(r.data).includes("NOTB,NAND") && !JSON.stringify(r.data).includes("Cheat sheet") && !JSON.stringify(r.data).includes("BLACKBOX"), "");
 
 r = await admin.call("POST", "/api/admin/action", { action: "reinstate", teamId: rowB.id });

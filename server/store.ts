@@ -28,9 +28,6 @@ export interface Store {
   hvals(k: string): Promise<string[]>;
   sadd(k: string, member: string): Promise<boolean>;
   scard(k: string): Promise<number>;
-  lpush(k: string, v: string): Promise<void>;
-  ltrim(k: string, start: number, stop: number): Promise<void>;
-  lrange(k: string, start: number, stop: number): Promise<string[]>;
 }
 
 const str = (v: unknown) => (v == null ? null : String(v));
@@ -81,12 +78,9 @@ class UpstashStore implements Store {
   async hvals(k: string) { return ((await this.r.hvals(k)) as unknown[]).map(String); }
   async sadd(k: string, m: string) { return (await this.r.sadd(k, m)) === 1; }
   scard(k: string) { return this.r.scard(k); }
-  async lpush(k: string, v: string) { await this.r.lpush(k, v); }
-  async ltrim(k: string, a: number, b: number) { await this.r.ltrim(k, a, b); }
-  async lrange(k: string, a: number, b: number) { return ((await this.r.lrange(k, a, b)) as unknown[]).map(String); }
 }
 
-type Entry = { v: string | Map<string, string> | Set<string> | string[]; exp?: number };
+type Entry = { v: string | Map<string, string> | Set<string>; exp?: number };
 
 /** Single-process stand-in for local dev only. Each method is synchronous, so it is atomic. */
 class MemoryStore implements Store {
@@ -147,13 +141,6 @@ class MemoryStore implements Store {
     return true;
   }
   async scard(k: string) { return (this.live(k)?.v as Set<string> | undefined)?.size ?? 0; }
-  async lpush(k: string, v: string) {
-    let e = this.live(k);
-    if (!e) { e = { v: [] }; this.m.set(k, e); }
-    (e.v as string[]).unshift(v);
-  }
-  async ltrim(k: string, a: number, b: number) { const e = this.live(k); if (e) e.v = (e.v as string[]).slice(a, b + 1); }
-  async lrange(k: string, a: number, b: number) { return ((this.live(k)?.v as string[] | undefined) ?? []).slice(a, b + 1); }
 }
 
 const g = globalThis as unknown as { __bbStore?: Store };
