@@ -6,8 +6,8 @@ import { CHECKPOINTS, GAMES_PER_CHECKPOINT, type GameKind } from "./config";
 
 const ORDER: readonly (readonly string[])[] = [
   ["01-server-routing", "02-data-escape", "03-laser-bounce", "04-micro-picross", "bb-sealed-gates"],
-  ["demo-mini", "demo-mini", "demo-mini", "demo-mini", "bb-ohm-sweet-ohm"],
-  ["demo-mini", "demo-mini", "demo-mini", "demo-mini", "bb-heartbeat"],
+  ["mini-circuit-match", "mini-led-echo", "mini-morse-riddles", "mini-signal-decode", "bb-ohm-sweet-ohm"],
+  ["mini-dead-terminal", "demo-mini", "demo-mini", "demo-mini", "bb-heartbeat"],
 ];
 
 export type Slot = {

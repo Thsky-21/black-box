@@ -10,6 +10,11 @@ import * as serverRouting from "./answers/01-server-routing";
 import * as dataEscape from "./answers/02-data-escape";
 import * as laserBounce from "./answers/03-laser-bounce";
 import * as microPicross from "./answers/04-micro-picross";
+import * as miniCircuitMatch from "./answers/mini-circuit-match";
+import * as miniLedEcho from "./answers/mini-led-echo";
+import * as miniMorseRiddles from "./answers/mini-morse-riddles";
+import * as miniSignalDecode from "./answers/mini-signal-decode";
+import * as miniDeadTerminal from "./answers/mini-dead-terminal";
 
 // Server-only answers and hints for every game id used in lib/registry.ts.
 // Integrating a game: move games/<id>/answers.js (and hints.js) to
@@ -27,6 +32,11 @@ const GAMES: Record<string, ServerGame> = {
   "02-data-escape": { answers: dataEscape.ANSWERS },
   "03-laser-bounce": { answers: laserBounce.ANSWERS },
   "04-micro-picross": { answers: microPicross.ANSWERS },
+  "mini-circuit-match": { answers: miniCircuitMatch.ANSWERS },
+  "mini-led-echo": { answers: miniLedEcho.ANSWERS },
+  "mini-morse-riddles": { answers: miniMorseRiddles.ANSWERS },
+  "mini-signal-decode": { answers: miniSignalDecode.ANSWERS },
+  "mini-dead-terminal": { answers: miniDeadTerminal.ANSWERS },
 };
 
 export function serverGame(id: string): ServerGame {

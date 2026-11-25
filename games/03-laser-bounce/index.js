@@ -482,10 +482,12 @@ export function mount(root, ctx) {
     renderAll();
   }
 
-  function removeDragGhost() {
-    if (dragCtx && dragCtx.ghost && dragCtx.ghost.parentNode) {
-      dragCtx.ghost.parentNode.removeChild(dragCtx.ghost);
+  function removeDragGhost(drag = dragCtx) {
+    if (drag && drag.ghost && drag.ghost.parentNode) {
+      drag.ghost.parentNode.removeChild(drag.ghost);
     }
+    // Safety net: never leave a stray ghost floating over the page.
+    root.querySelectorAll('.lb-drag-ghost').forEach((g) => g.remove());
     cellEls.forEach((c) => c.classList.remove('is-drop-hover'));
   }
 
@@ -526,6 +528,8 @@ export function mount(root, ctx) {
         if (!mirror) return;
 
         e.preventDefault();
+        // Keep receiving pointermove/up even if the pointer leaves the game area.
+        try { root.setPointerCapture(e.pointerId); } catch { /* ignore */ }
         dragCtx = {
           mirror,
           fromTray: Boolean(mirrorEl.dataset.trayMirror),
@@ -605,7 +609,7 @@ export function mount(root, ctx) {
       return;
     }
 
-    removeDragGhost();
+    removeDragGhost(active);
     const hit = getGridCellFromPoint(e.clientX, e.clientY);
     if (hit) {
       if (hit.r === active.mirror.r && hit.c === active.mirror.c) return;

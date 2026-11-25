@@ -2,23 +2,37 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Session handoff: current state (last updated 2026-11-25, evening)
+## Session handoff: current state (last updated 2026-11-25, late evening)
 
-Read this first when starting a new session. Everything below is true as of the last push to `main`.
+Read this first when starting a new session. Everything below is true as of the last push to `main` (commit `726b68c`, "Integrate Aayush's games 1-4 into checkpoint 1"; working tree clean).
 
 **Event:** 2026-11-26 (the day after this update), 9:45 AM – 12:30 PM, EIE Dept, DES 5th floor. 25–30 teams of 2–4 on their own laptops, a leaderboard on a projector, a 45-minute run per team. Deadline pressure is high.
 
-### Status: the framework is complete and live
-- **Live site:** https://black-box-beige-eight.vercel.app (Vercel project `black-box`, deploys automatically on every push to `main`). Player page `/`, control desk `/admin`, projector `/admin#projector`.
-- **Verified live by Akash (2026-11-25):** registration, start, placeholder game, volunteer step, warning, `/admin` and projector all work against the real Upstash database.
-- **Storage:** Upstash Redis created by Akash at console.upstash.com (not via Vercel → Storage). Vercel env vars set: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_KEY`. Supabase/Aiven are **not** used. No `.env.local` exists on this machine, so `npm run dev` uses the in-memory store (if one is ever added with the Upstash vars, local dev and tests would hit the production database).
-- **Games:** the 3 Black Box slots (5, 10, 15) have real games, merged from Akash's `feat/blackbox-games` branch and wired in: `bb-sealed-gates` (CP1), `bb-ohm-sweet-ohm` (CP2), `bb-heartbeat` (CP3). Their design notes are in `games/BLACKBOX_GAMES_DESIGN.md`. Checkpoint 1 games 1–4 are Aayush's `01-server-routing`, `02-data-escape`, `03-laser-bounce`, `04-micro-picross` (copied from his `aayush` branch, which is a separate standalone app and must NOT be merged; each answer was verified by exhaustive search: 1 / 444 / 1 / 1 accepted states, and each game only calls `checkAnswer` when its own rule check says the board is solved, so normal play never hits the lock). The 8 mini slots of checkpoints 2 and 3 still use the placeholder `games/demo-mini` (answer `BLACKBOX`), which prints its answer on screen, so **those 8 must be replaced before the event**. `demo-blackbox` is no longer used in the registry. `scripts/api-test.mjs` uses a `SOL` table for slots 0–3 and the Sealed Gates answer for slot 4; update it if those slots change.
+### Status: the framework is complete and live; 12 of 15 games are real (uncommitted: 5 new minis + Laser Bounce fix, see below)
+- **Live site:** https://black-box-beige-eight.vercel.app (Vercel project `black-box`, team "Akash 's projects" `team_IURVhrl4zJjR8e7i9VcZmvTR`; deploys automatically on every push to `main`). Player page `/`, control desk `/admin`, game sandbox `/admin#test`, projector `/admin#projector`.
+- **Verified live by Akash (2026-11-25):** registration, start, placeholder game, volunteer step, warning, `/admin` and projector all work against the real Upstash database. `/api/admin/test` was confirmed deployed (commit `2064eeb`). **Not yet confirmed:** that the last push (`726b68c`, the 4 new minis) deployed and that the new games play correctly on the live site. Akash checks that himself; if Vercel did not deploy it, see "Lessons" below.
+- **Storage:** Upstash Redis created by Akash at console.upstash.com (not via Vercel → Storage). Vercel env vars set: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `ADMIN_KEY`. Supabase/Aiven are **not** used. No `.env.local` exists on this machine, so `npm run dev` uses the in-memory store (if one is ever added with the Upstash vars, local dev and tests would hit the production database). `next start` refuses to run without the Upstash vars, so local testing is always `next dev`.
+
+**Current play order (`lib/registry.ts`):**
+
+| Checkpoint | Games 1–4 (mini, 50 pts) | Game 5 (Black Box, 100 pts, 3 hints) |
+|---|---|---|
+| 1 | `01-server-routing`, `02-data-escape`, `03-laser-bounce`, `04-micro-picross` (Aayush) | `bb-sealed-gates` (Akash) |
+| 2 | `mini-circuit-match`, `mini-led-echo`, `mini-morse-riddles`, `mini-signal-decode` (Akash's worktree) | `bb-ohm-sweet-ohm` (Akash) |
+| 3 | `mini-dead-terminal` (Akash's worktree), `demo-mini` ×3 (**placeholder**) | `bb-heartbeat` (Akash) |
+
+- The Black Box games came from Akash's `feat/blackbox-games` branch (merged); design notes in `games/BLACKBOX_GAMES_DESIGN.md`. Answers checked: Sealed Gates `NOR,XOR,NOTB,NAND`; Ohm Sweet Ohm arms 2/5/1 kΩ, diode on C "out"; Heartbeat `1496` (LFSR period 15, first all-on at press 11).
+- Aayush's 4 minis were **copied** (not merged) from his `aayush` branch: that branch is a separate standalone Next 15 + Tailwind app built on an old commit (`src/app`, its own `package.json`, games 05–12 are empty stubs) and **must never be merged**. Only `src/components/games/0N-*/` folders follow the contract. Three agents reviewed them: `meta.kind`/`answerKeys` added; answers verified by exhaustive search (Server Routing 1 accepted state, Data Escape **444** states as a `string[]`, Laser Bounce 1, Micro Picross 1); Server Routing's Verify button and Micro Picross's per-click check were fixed so a game only calls `checkAnswer` when its own rule check says the board is solved (normal play can never hit the 5-wrong-tries lock). Each game's `README.md` contains its answer; that is fine (never bundled, repo private).
+- The 5 `mini-*` games were copied (`git checkout origin/feat/blackbox-games -- …`) from commit `515ccc4` on `feat/blackbox-games` (that commit's own registry placed them in CP1; ignore it). Solutions for them are in `game-detail.md`. Reviewed by agents: answers verified by script, in-game lock timers changed 30 s → 15 s to match the server, extra Morse synonyms, Circuit Match small-phone CSS. Two more minis, `mini-anagram` and `mini-logic-gates`, exist **only as untracked, unfinished files** (no `index.js`) in the games worktree; integrate them once committed. Laser Bounce fix: the drag ghost was never removed after a drop (`dragCtx` nulled before `removeDragGhost()`), leaving stray mirror copies floating over the page; also pointer capture so releasing outside the game ends the drag.
+- The **3 placeholder minis** (checkpoint 3, games 2–4) use `games/demo-mini` (answer `BLACKBOX`), which prints its answer on screen: **they must be replaced before the event**. `games/demo-blackbox` is no longer used by the registry.
+- `scripts/api-test.mjs` has a `SOL` table with one valid `[key, value]` for slots 0–3, and uses the Sealed Gates answer for slot 4 and the 9 `mini-circuit-match` pairs for slot 5 (last pair sent 3× in parallel). Update it whenever those slots change.
 
 ### What to do next (in order)
-1. **Integrate real games** as `game/<id>` branches arrive from Aayush or from Akash's games worktree. For each: review (see "Reviewing a game branch" in Commands), merge, then wire it in (3 files, see "Integrating a game" below), build, test locally, push, and check it on the live site.
-2. **Remove placeholders** once all 15 slots have real games (keep the demo folders only while some slot is still unfilled).
-3. **Rehearsal** with several laptops and a phone hotspot: fullscreen start (only testable by hand), Alt+Tab warning → elimination → reinstate from `/admin`, rejoin code on a second laptop, projector on the real projector, CSV export.
-4. **Before doors open:** delete all test teams from `/admin` (Manage → Danger zone → Delete team), make sure registration is open, open the Upstash dashboard as a fallback view, give volunteers the paper log.
+1. **Check the last deploy** (if Akash reports a problem): Vercel deployment for `726b68c`, then `/admin` → 🎮 Test a game → play all 4 checkpoint-1 minis to the end (Data Escape and Laser Bounce also on a phone).
+2. **Fill the 3 remaining mini slots** (CP3, games 2–4) as games arrive from Aayush (tell him: one game per folder `games/<id>/`, branched from current `main`, following `games/GEMINI.md`; no separate app) or from Akash's games worktree. For each game, follow "Integrating a game" below, including the answer verification step. If no real game is ready in time, Akash must decide what to do with those slots (e.g. reuse existing games or ship placeholders with the answer hidden); ask him, don't decide.
+3. **Remove placeholders** once all 15 slots have real games (delete `games/demo-mini`, `games/demo-blackbox`, their `server/answers/` files and loader lines; update `scripts/api-test.mjs` slots 5+).
+4. **Rehearsal** with several laptops and a phone hotspot: fullscreen start (only testable by hand), Alt+Tab warning → elimination → reinstate from `/admin`, rejoin code on a second laptop, projector on the real projector, CSV export, and a full play-through of every game in 🎮 Test a game.
+5. **Before doors open:** delete all test teams from `/admin` (Manage → Danger zone → Delete team), make sure registration is open, open the Upstash dashboard as a fallback view, give volunteers the paper log.
 
 ### Decisions made (final unless Akash changes them)
 - Timer **45 min** per team, server-enforced. Hints **15 / 25 / 35** pts in order (games read `ctx.hintCosts`; `ctx.buyHint()` also returns `cost`). Fullscreen exits and tab switches share **one** violation count: warn on the 1st, **eliminate on the 2nd**; only an admin can reinstate (resets violations to 0).
@@ -39,9 +53,19 @@ Read this first when starting a new session. Everything below is true as of the 
 ### Integrating a game (3 files + review)
 1. `lib/registry.ts`: put the game id in its checkpoint/slot (`kind` comes from the position: game 5 = Black Box).
 2. `lib/client/games.ts`: add `import "@/games/<id>/game.css";` and a loader line `"<id>": () => import("@/games/<id>/index.js"),`.
-3. `server/games.ts`: copy `games/<id>/answers.js` (and `hints.js`) to `server/answers/<id>.js`, add `import "server-only";` at its top, import it and register `{ answers, hints }`. Every key in `ANSWERS` must be solved for the game to complete, so the keys must match the game's `meta.answerKeys`.
+3. `server/games.ts`: create `server/answers/<id>.ts` (`import "server-only";`, `import type { AnswerRule } from "../judge";`, `export const ANSWERS: Record<string, AnswerRule>`, plus `export const HINTS` with exactly 3 strings for Black Box games only; see `server/answers/bb-heartbeat.ts`), import it and register `{ answers, hints }`. Every key in `ANSWERS` must be solved for the game to complete, so the keys must match the game's `meta.answerKeys`.
 
 The originals may stay in `games/<id>/` for `preview.html`; they are safe only because no client code imports them. After `npm run build`, confirm that no answer or hint text appears in `.next/static` (for example `grep -rl "<a distinctive hint phrase>" .next/static` must print nothing).
+
+**Review checklist that caught real bugs this session (do it for every game):**
+- `meta` has `id`, `kind`, `title`, `answerKeys` (Aayush's games lacked `kind`/`answerKeys`).
+- **Answer completeness:** when the answer is a whole board state, write a node script that reuses the game's own rules/serialisation, enumerate every state the game treats as solved, and make the server rule a `string[]` of all of them (Data Escape's original list had 160 of the 444 valid states). Text rules are compared after `trim().toUpperCase()`.
+- **Lock safety:** the game must call `ctx.checkAnswer` only when the answer could be right (its own rule check passes) or on an explicit submit; calling it after every click locks the team after 5 moves.
+- Exactly one `ctx.complete()`, listeners on `ctx.signal`, CSS scoped under `.game-<id>`, no import of `answers.js`/`hints.js`, no literal solution in client code.
+- After wiring: `npx tsc --noEmit`, `npm run lint`, `npm run build`, the `.next/static` grep, `node scripts/api-test.mjs` (update `SOL` if slots 0–3 change), then open the game in **🎮 Test a game** locally and solve it once.
+- A branch that does not follow the contract (like `aayush`): copy only the game folders with `git show origin/<branch>:<path> > games/<id>/<file>`; never merge it.
+
+**Parallel work:** Akash asked for agents to speed up integration. A pattern that worked: the lead copies the folders and edits the shared files (`lib/registry.ts`, `lib/client/games.ts`, `server/games.ts`, `scripts/api-test.mjs`); each agent owns one or two game folders plus their `server/answers/<id>.ts` and does the review/verification above; then the lead builds and tests.
 
 ### Lessons from this session
 - The in-memory dev store returns objects, while Upstash in raw mode returns arrays: that bug only showed up live. Keep `strRecord()` tolerant, and verify on the live site after any `server/store.ts` change.
@@ -49,10 +73,15 @@ The originals may stay in `games/<id>/` for `preview.html`; they are safe only b
 - Browser automation cannot enter fullscreen (no trusted user gesture). To test the game area with Chrome automation, inject `[role=alertdialog]{display:none!important}` to hide the fullscreen gate.
 - `TaskStop` on a background `npx next dev` can leave the Node server running. Free the port in PowerShell: `Get-NetTCPConnection -LocalPort 3123 -State Listen | % { Stop-Process -Id $_.OwningProcess -Force }`.
 - Long Bash heredocs sometimes fail in this harness, and Python strings break on Windows paths (`\U`): write files with the Write/Edit tools instead.
+- **Vercel sometimes misses a push** (no deployment is created at all, not even a failed one). Check with the Vercel connector (`list_deployments`, project `black-box`, team id above, filter by `sha`); if nothing exists, push an empty commit (`git commit --allow-empty -m "Trigger Vercel deployment"`) to retrigger. Deployments from Aayush's commits show as BLOCKED (Hobby plan, non-member author); that is expected and harmless for non-`main` branches.
+- `next dev` on `/admin` can fall into an endless HMR reload loop after the dev server has been restarted or `next build` was run while a tab stayed open. It is not a code bug (it also happened with the old code): stop the server, start it again and reload the tab.
+- Navigating Chrome automation to the same URL with only a different `#hash` does not reload the page; run `location.reload()`.
+- Local admin login for tests: `ADMIN_KEY=test-admin-key-123` (dev only). The real `ADMIN_KEY` is Akash's; never type it.
 
 ### How Akash likes to work
 - Ask him design questions before building; he answers in batches. Explain trade-offs plainly and recommend one option. Keep things simple (he rejected Supabase, Clerk and extra services).
-- **Commit or push only when he asks** (he usually says "push to main"). Work directly on `main` in this folder.
+- **Commit or push only when he asks** (he usually says "push to main"). Work directly on `main` in this folder. On "push to main": commit, push and report; **do not poll the live site** waiting for the deploy (he interrupted that once and said "just push dont wait for live").
+- He asks "is it too heavy?" before features: give an honest size estimate and plan first, build after he says go.
 - He tests on the live site himself and pastes Vercel log lines when something breaks.
 
 **Environment notes:** Windows 11; Git Bash and PowerShell are available. The `gh` CLI is not logged in, but `git push origin main` works (credential manager). The GitHub repo (`Thsky-21/black-box`) is private. Node 24, npm 11. The spelling of Aayush's name is not confirmed.
@@ -65,7 +94,7 @@ See the session handoff above for what is built. Besides the Next.js app (`app/`
 - `CLAUDE.md` (this file): rules for Akash / Claude Code
 - `games/GEMINI.md`: rules for Aayush / Antigravity (the games contract)
 - `games/_shared/theme.css`: shared design tokens, `bb-` classes and `bb-` animations (same content as `games/GEMINI.md` §11)
-- `games/<game-id>/`: one folder per game, added through `game/<id>` branches by Aayush or Akash's games worktree. Currently only the framework's placeholders `demo-mini` and `demo-blackbox`
+- `games/<game-id>/`: one folder per game, added through `game/<id>` branches by Aayush or Akash's games worktree. Currently: Aayush's `01-server-routing`, `02-data-escape`, `03-laser-bounce`, `04-micro-picross`; Akash's `bb-sealed-gates`, `bb-ohm-sweet-ohm`, `bb-heartbeat` (+ `games/BLACKBOX_GAMES_DESIGN.md`); Akash's `mini-circuit-match`, `mini-led-echo`, `mini-morse-riddles`, `mini-signal-decode`, `mini-dead-terminal` (+ `game-detail.md`); and the placeholders `demo-mini` (still in 3 slots) and `demo-blackbox` (unused)
 - `scripts/api-test.mjs`: 56-check end-to-end API test (local dev server only; see Commands)
 
 Remote: `origin` → https://github.com/Thsky-21/black-box.git, default branch `main`.

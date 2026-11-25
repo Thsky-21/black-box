@@ -14,6 +14,11 @@ import "@/games/01-server-routing/game.css";
 import "@/games/02-data-escape/game.css";
 import "@/games/03-laser-bounce/game.css";
 import "@/games/04-micro-picross/game.css";
+import "@/games/mini-circuit-match/game.css";
+import "@/games/mini-led-echo/game.css";
+import "@/games/mini-morse-riddles/game.css";
+import "@/games/mini-signal-decode/game.css";
+import "@/games/mini-dead-terminal/game.css";
 
 export type GameMeta = {
   id: string;
@@ -49,6 +54,11 @@ const LOADERS: Record<string, () => Promise<unknown>> = {
   "02-data-escape": () => import("@/games/02-data-escape/index.js"),
   "03-laser-bounce": () => import("@/games/03-laser-bounce/index.js"),
   "04-micro-picross": () => import("@/games/04-micro-picross/index.js"),
+  "mini-circuit-match": () => import("@/games/mini-circuit-match/index.js"),
+  "mini-led-echo": () => import("@/games/mini-led-echo/index.js"),
+  "mini-morse-riddles": () => import("@/games/mini-morse-riddles/index.js"),
+  "mini-signal-decode": () => import("@/games/mini-signal-decode/index.js"),
+  "mini-dead-terminal": () => import("@/games/mini-dead-terminal/index.js"),
 };
 
 export async function loadGame(id: string): Promise<GameModule> {

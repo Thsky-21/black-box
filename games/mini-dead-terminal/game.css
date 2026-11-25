@@ -1,0 +1,131 @@
+/* The Dead Terminal (mini). Everything scoped under .game-mini-dead-terminal. */
+
+.game-mini-dead-terminal { position: relative; width: 100%; }
+
+/* ── SYSTEM PROBES bar ── */
+.game-mini-dead-terminal .dt-probes {
+  margin-bottom: 18px; padding: 14px 18px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+}
+.game-mini-dead-terminal .dt-probes__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.game-mini-dead-terminal .dt-probes__n { font-size: 14px; font-weight: 600; color: var(--term-bright); text-shadow: 0 0 8px rgba(0, 255, 65, .45); }
+.game-mini-dead-terminal .dt-probes__bar { height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.game-mini-dead-terminal .dt-probes__fill {
+  height: 100%; width: 0; border-radius: 4px;
+  background: linear-gradient(90deg, var(--term-dim), var(--term-bright));
+  box-shadow: 0 0 8px var(--term-bright), 0 0 20px rgba(0, 255, 65, .4);
+  transition: width .5s var(--ease-spring);
+}
+.game-mini-dead-terminal .dt-probes.is-full { border-color: rgba(0, 255, 65, .35); }
+
+/* ── CRT terminal ── */
+.game-mini-dead-terminal .dt-term {
+  position: relative; overflow: hidden;
+  background: var(--term-bg); border: 2px solid var(--term-bright); border-radius: 12px;
+  box-shadow: 0 0 60px rgba(0, 255, 65, .15), 0 0 120px rgba(0, 255, 65, .05);
+  transition: box-shadow .4s;
+}
+.game-mini-dead-terminal .dt-term::before { /* scanlines */
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 255, 65, .025) 0, rgba(0, 255, 65, .025) 1px, transparent 1px, transparent 4px);
+}
+.game-mini-dead-terminal .dt-term::after { /* vignette */
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .55) 100%);
+}
+.game-mini-dead-terminal .dt-term.is-glitch { animation: bb-glitch .55s; }
+.game-mini-dead-terminal .dt-term.is-solved {
+  box-shadow: 0 0 35px rgba(0, 255, 65, .45), 0 0 120px rgba(0, 255, 65, .15);
+}
+
+.game-mini-dead-terminal .dt-bar {
+  position: relative; z-index: 3; display: flex; align-items: center; gap: 12px;
+  padding: 9px 14px; background: var(--term-bar); border-bottom: 1px solid rgba(0, 255, 65, .25);
+}
+.game-mini-dead-terminal .dt-dots { display: flex; gap: 6px; flex: none; }
+.game-mini-dead-terminal .dt-dots i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.game-mini-dead-terminal .dt-dots .r { background: var(--red); }
+.game-mini-dead-terminal .dt-dots .y { background: var(--amber); }
+.game-mini-dead-terminal .dt-dots .g { background: var(--green); }
+.game-mini-dead-terminal .dt-title {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; color: var(--term-text);
+}
+.game-mini-dead-terminal .dt-status { display: flex; align-items: center; gap: 6px; flex: none; font-family: var(--mono); font-size: 10px; letter-spacing: 1.5px; color: var(--term-text); }
+.game-mini-dead-terminal .dt-status__dot {
+  width: 8px; height: 8px; border-radius: 50%; display: block;
+  background: var(--red); box-shadow: 0 0 8px var(--red); animation: bb-pulse 1.4s infinite;
+}
+.game-mini-dead-terminal .dt-term.is-solved .dt-status__dot { background: var(--term-bright); box-shadow: 0 0 8px var(--term-bright); }
+
+.game-mini-dead-terminal .dt-body {
+  position: relative; z-index: 1; height: 420px; overflow: auto; padding: 14px 16px 16px; cursor: text;
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.6; color: var(--term-text);
+  scrollbar-width: thin; scrollbar-color: var(--term-dim) transparent;
+  user-select: text;
+}
+.game-mini-dead-terminal .dt-body::-webkit-scrollbar { width: 6px; height: 6px; }
+.game-mini-dead-terminal .dt-body::-webkit-scrollbar-thumb { background: var(--term-dim); border-radius: 3px; }
+.game-mini-dead-terminal .dt-body::-webkit-scrollbar-track { background: transparent; }
+.game-mini-dead-terminal .dt-body ::selection { background: rgba(0, 255, 65, .25); color: var(--term-bright); }
+
+.game-mini-dead-terminal .dt-line { white-space: pre; min-height: 1.6em; }
+.game-mini-dead-terminal .dt-line.is-hd { color: var(--term-bright); text-shadow: 0 0 6px rgba(0, 255, 65, .5); }
+.game-mini-dead-terminal .dt-line.is-dim { color: var(--term-dim); }
+.game-mini-dead-terminal .dt-line.is-cmd { color: var(--term-bright); margin-top: 6px; }
+.game-mini-dead-terminal .dt-line.is-err { color: var(--red); text-shadow: 0 0 6px rgba(var(--red-rgb), .45); }
+.game-mini-dead-terminal .dt-line.is-ok {
+  color: var(--term-bright); font-weight: 600; text-shadow: 0 0 8px var(--term-bright), 0 0 20px rgba(0, 255, 65, .4);
+  animation: bb-slot-reveal .45s var(--ease-spring);
+}
+
+.game-mini-dead-terminal .dt-caret {
+  display: inline-block; width: .6em; height: 1.1em; margin-left: 1px; vertical-align: text-bottom;
+  background: var(--term-bright); animation: bb-blink .7s steps(1) infinite;
+}
+
+.game-mini-dead-terminal .dt-promptline { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.game-mini-dead-terminal .dt-prompt { flex: none; color: var(--term-bright); white-space: pre; }
+.game-mini-dead-terminal .dt-in {
+  flex: 1; min-width: 0; padding: 0; border: none; outline: none; background: transparent;
+  font: inherit; color: var(--term-bright); caret-color: var(--term-bright);
+}
+.game-mini-dead-terminal .dt-in:disabled { opacity: .4; }
+
+.game-mini-dead-terminal .dt-hidden { margin: 8px 0 4px; }
+
+/* ── command chips ── */
+.game-mini-dead-terminal .dt-chips { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.game-mini-dead-terminal .dt-chips[hidden] { display: none; }
+.game-mini-dead-terminal .dt-chips__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.game-mini-dead-terminal .dt-chip {
+  padding: 7px 16px; border-radius: 999px; cursor: pointer;
+  background: rgba(0, 255, 65, .08); border: 1px solid rgba(0, 255, 65, .35);
+  font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--term-text); transition: all .2s;
+}
+.game-mini-dead-terminal .dt-chip:hover { background: rgba(0, 255, 65, .18); border-color: var(--term-bright); color: var(--term-bright); box-shadow: 0 0 0 3px rgba(0, 255, 65, .15); }
+.game-mini-dead-terminal .dt-chip:active { transform: scale(.96); }
+.game-mini-dead-terminal .dt-chip.is-used { opacity: .35; }
+
+/* ── password panel ── */
+.game-mini-dead-terminal .dt-unlock {
+  margin-top: 20px; padding: 18px 20px;
+  background: rgba(var(--purple-rgb), .08); border: 1px solid rgba(var(--purple-rgb), .25); border-radius: 14px;
+  animation: bb-modal-scale .3s var(--ease-spring);
+}
+.game-mini-dead-terminal .dt-unlock[hidden] { display: none; }
+.game-mini-dead-terminal .dt-unlock.is-solved { background: rgba(var(--green-rgb), .08); border-color: rgba(var(--green-rgb), .45); box-shadow: 0 0 35px rgba(var(--green-rgb), .25); }
+.game-mini-dead-terminal .dt-unlock .bb-label { margin-bottom: 10px; }
+.game-mini-dead-terminal .dt-unlock__row { display: flex; gap: 12px; }
+.game-mini-dead-terminal .dt-pw { flex: 1; min-width: 0; letter-spacing: 4px; text-transform: uppercase; }
+.game-mini-dead-terminal .dt-pw-go { flex: none; }
+
+.game-mini-dead-terminal .dt-penalty { margin-bottom: 16px; }
+
+@media (max-width: 680px) {
+  .game-mini-dead-terminal .dt-body { height: 360px; font-size: 11px; padding: 12px; }
+  .game-mini-dead-terminal .dt-title { font-size: 9.5px; letter-spacing: 1px; }
+  .game-mini-dead-terminal .dt-unlock__row { flex-direction: column; }
+  .game-mini-dead-terminal .dt-pw-go { width: 100%; }
+}

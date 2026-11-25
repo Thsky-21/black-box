@@ -115,8 +115,11 @@ check("score 225", r.data.score === 225, r.data.score);
 await A.call("POST", "/api/continue", { slot: 4 });
 
 // parallel double-submit must only score once
-await A.call("POST", "/api/answer", { slot: 5, key: "final", value: "x" });
-const both = await Promise.all([1, 2, 3].map(() => A.call("POST", "/api/answer", { slot: 5, key: "final", value: "BLACKBOX" })));
+// slot 5 = mini-circuit-match: 9 card pairs; the last one is sent 3× in parallel
+const PAIRS5 = [["k7", "k18"], ["k14", "k15"], ["k6", "k8"], ["k1", "k10"], ["k16", "k12"], ["k3", "k13"], ["k17", "k2"], ["k11", "k9"], ["k5", "k4"]];
+await A.call("POST", "/api/answer", { slot: 5, key: "pair", value: ["k7", "k2"] });
+for (const p of PAIRS5.slice(0, -1)) await A.call("POST", "/api/answer", { slot: 5, key: "pair", value: p });
+const both = await Promise.all([1, 2, 3].map(() => A.call("POST", "/api/answer", { slot: 5, key: "pair", value: PAIRS5.at(-1) })));
 r = await A.call("GET", "/api/state");
 check("parallel correct submits score once (275)", r.data.score === 275, { score: r.data.score, both: both.map((b) => b.data) });
 
