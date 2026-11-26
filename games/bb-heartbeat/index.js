@@ -237,7 +237,7 @@ export function mount(root, ctx) {
     if (ok) {
       st.solved = true; save();
       lockSolved(); renderHints();
-      later(() => ctx.complete(), 1200);
+      later(() => ctx.complete(), 500);
     } else {
       submitBtn.disabled = false;
       input.classList.remove('is-correct');

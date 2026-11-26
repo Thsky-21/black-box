@@ -18,8 +18,8 @@ export const CONTENT = {
   },
   sliders: {
     amp: { label: 'Amplitude', unit: 'px', min: 10, max: 100, step: 5, initial: 35 },
-    freq: { label: 'Frequency', unit: 'Hz', min: 1, max: 6, step: 0.5, initial: 1.5 },
-    phase: { label: 'Phase', unit: '°', min: 0, max: 345, step: 15, initial: 0 },
+    freq: { label: 'Frequency', unit: 'Hz', min: 1, max: 6, step: 0.25, initial: 1.5 },
+    phase: { label: 'Phase', unit: '°', min: 0, max: 355, step: 5, initial: 0 },
   },
   // Lightly offset-encoded target wave parameters for rendering the static reference trace
   // (Real validation is always delegated to ctx.checkAnswer('waveform_calibration', ...))

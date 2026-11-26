@@ -358,7 +358,7 @@ export function mount(root, ctx) {
             alignment: currentAlignment,
             moves,
           });
-        }, 650);
+        }, 400);
       }
     } finally {
       verifying = false;

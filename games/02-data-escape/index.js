@@ -266,7 +266,7 @@ export function mount(root, ctx) {
         setFeedback('success', 'Corrupted Packet extracted! Row 3 firewall bypassed.');
         trackTimeout(() => {
           ctx.complete();
-        }, 900);
+        }, 500);
       } else {
         triggerShake(stageWrap);
         setFeedback('error', 'Extraction not confirmed — wait a moment, then slide any segment to retry.');

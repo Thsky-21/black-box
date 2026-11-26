@@ -189,7 +189,7 @@ export function mount(root, ctx) {
   function finish() {
     setFeedback('success', '✅ Signal decoded. The machine goes quiet…');
     panel.classList.add('is-solved');
-    later(() => { if (!completed) { completed = true; ctx.complete(); } }, 1200);
+    later(() => { if (!completed) { completed = true; ctx.complete(); } }, 500);
   }
 
   on(btn, 'click', submit);

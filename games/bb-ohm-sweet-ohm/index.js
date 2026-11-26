@@ -391,7 +391,7 @@ export function mount(root, ctx) {
       state.solved = true;
       save();
       showSolved();
-      later(callComplete, 1200);
+      later(callComplete, 500);
     } else {
       submitBtn.textContent = 'Seal my answer';
       replay(answer, 'is-wrong');

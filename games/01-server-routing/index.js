@@ -363,7 +363,7 @@ export function mount(root, ctx) {
         setFeedback('success', 'All 3 Clients online! Uplink verified — routing stabilized.');
         trackTimeout(() => {
           ctx.complete();
-        }, 900);
+        }, 500);
       } else if (silentOnFail) {
         setFeedback('info', 'All 3 Clients show signal. Press Verify Uplink to confirm the route.');
       } else {

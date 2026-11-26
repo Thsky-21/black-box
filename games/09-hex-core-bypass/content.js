@@ -36,12 +36,12 @@ export const CONTENT = {
     [5, 1, 6, 4],
   ],
   tiles: [
-    { id: 0, label: 'CORE', cx: 166, cy: 158, baseWires: [0, 2, 4, 5], initialAngle: 0 },
-    { id: 1, label: 'H1', cx: 111, cy: 63, baseWires: [0, 4, 5], initialAngle: 60 },
-    { id: 2, label: 'H2', cx: 221, cy: 63, baseWires: [0, 5], initialAngle: 120 },
-    { id: 3, label: 'H3', cx: 56, cy: 158, baseWires: [0, 4], initialAngle: 240 },
-    { id: 4, label: 'H4', cx: 276, cy: 158, baseWires: [4, 5], initialAngle: 180 },
-    { id: 5, label: 'H5', cx: 111, cy: 253, baseWires: [0, 4, 5], initialAngle: 300 },
+    { id: 0, label: 'CORE', cx: 166, cy: 158, baseWires: [0, 2, 4, 5], initialAngle: 180 },
+    { id: 1, label: 'H1', cx: 111, cy: 63, baseWires: [0, 4, 5], initialAngle: 0 },
+    { id: 2, label: 'H2', cx: 221, cy: 63, baseWires: [0, 5], initialAngle: 0 },
+    { id: 3, label: 'H3', cx: 56, cy: 158, baseWires: [0, 4], initialAngle: 300 },
+    { id: 4, label: 'H4', cx: 276, cy: 158, baseWires: [4, 5], initialAngle: 60 },
+    { id: 5, label: 'H5', cx: 111, cy: 253, baseWires: [0, 4, 5], initialAngle: 240 },
     { id: 6, label: 'H6', cx: 221, cy: 253, baseWires: [1, 3], initialAngle: 0 },
   ],
 };

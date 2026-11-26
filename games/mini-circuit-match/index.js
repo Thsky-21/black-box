@@ -61,6 +61,7 @@ export function mount(root, ctx) {
   let phase = 'intro';   // intro → play (⇄ cooldown) → done
   let first = null;      // id of the first flipped card in the current turn
   let busy = false;
+  const open = new Set(); // cards flipped face-up in the current turn (kept up by renderBoard)
   let completed = false;
 
   // ── markup ──
@@ -153,10 +154,11 @@ export function mount(root, ctx) {
     for (const id of allIds) {
       const m = isMatched(id);
       els[id].classList.toggle('is-matched', m);
-      setUp(id, m);
+      setUp(id, m || open.has(id));
     }
     board.classList.toggle('is-locked', phase !== 'play' || busy);
   }
+  const flip = (id, up) => { if (up) open.add(id); else open.delete(id); setUp(id, up); };
   const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 
   function dealIn(stagger) {
@@ -276,7 +278,7 @@ export function mount(root, ctx) {
   async function onCard(id) {
     if (phase !== 'play' || busy || completed) return;
     if (isMatched(id) || id === first) return;
-    setUp(id, true);
+    flip(id, true);
     if (!first) { first = id; setFeedback(null); return; }
 
     const a = first, b = id;
@@ -286,7 +288,7 @@ export function mount(root, ctx) {
       const colour = byId[a].side === 'circuit' ? 'purple ⚡ CIRCUIT' : 'teal 🌐 SYSTEM';
       setFeedback('warning', `⚠️ Two ${colour} cards. A pair is one purple + one teal. (Not counted as wrong.)`);
       await wait(950);
-      setUp(a, false); setUp(b, false);
+      flip(a, false); flip(b, false);
       await wait(300);
       busy = false; renderBoard();
       return;
@@ -304,13 +306,14 @@ export function mount(root, ctx) {
     if (failed) {
       setFeedback('warning', 'Could not reach the server. Try that pair again.');
       await wait(800);
-      setUp(a, false); setUp(b, false);
+      flip(a, false); flip(b, false);
       busy = false; renderBoard();
       return;
     }
 
     if (ok) {
       state.matched.push(a, b);
+      open.delete(a); open.delete(b);
       state.streak = 0;
       save();
       [a, b].forEach((x) => { els[x].classList.add('is-matched'); replay(els[x], 'is-pop'); });
@@ -321,7 +324,7 @@ export function mount(root, ctx) {
         busy = false; renderBoard();
         grid.classList.add('is-solved');
         setFeedback('success', '✅ All 9 pairs matched. Every circuit found its system!');
-        later(finish, 1200);
+        later(finish, 500);
         return;
       }
       setFeedback('success', `✅ Match! ${totalPairs - m} pair${totalPairs - m === 1 ? '' : 's'} to go.`);
@@ -343,8 +346,8 @@ export function mount(root, ctx) {
     setFeedback('error', trip
       ? '🚨 Three wrong in a row. 15 s cooldown: use it to think.'
       : `❌ Not a pair. Wrong streak ${state.streak}/${CONTENT.maxWrongStreak}.`);
-    await wait(750);
-    setUp(a, false); setUp(b, false);
+    await wait(1100);   // both cards stay face-up long enough to read
+    flip(a, false); flip(b, false);
     [a, b].forEach((x) => els[x].classList.remove('is-wrong'));
     await wait(450);
     busy = false;

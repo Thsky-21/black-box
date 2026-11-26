@@ -16,7 +16,7 @@ export const CONTENT = {
   ],
   gridSize: 4,
   scrambleThreshold: 3,
-  mismatchDelayMs: 750,
+  mismatchDelayMs: 1200, // both cards stay readable after the .45 s flip
   pairs: [
     { id: 'volt', glyph: '⚡', tag: 'VOLT' },
     { id: 'hash', glyph: '⌘', tag: 'HASH' },

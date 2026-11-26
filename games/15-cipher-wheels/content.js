@@ -15,7 +15,7 @@ export const CONTENT = {
       diameterPx: 124,
       couplingNote: 'Independent rotation',
       chars: ['Q', '4', 'X', 'K', '8', 'M', '2', 'Z'],
-      initialStep: 5,
+      initialStep: 2,
     },
     {
       id: 'inner',
@@ -25,7 +25,7 @@ export const CONTENT = {
       diameterPx: 200,
       couplingNote: 'Coupled: rotates Middle −1 step (opposite)',
       chars: ['3', 'R', '7', 'D', '9', 'F', '1', 'V'],
-      initialStep: 4,
+      initialStep: 1,
     },
     {
       id: 'middle',
@@ -35,7 +35,7 @@ export const CONTENT = {
       diameterPx: 276,
       couplingNote: 'Coupled: shifts Outer +1 step (same direction)',
       chars: ['H', '5', 'T', '0', 'B', 'W', '6', 'N'],
-      initialStep: 1,
+      initialStep: 7,
     },
     {
       id: 'outer',
@@ -45,7 +45,7 @@ export const CONTENT = {
       diameterPx: 352,
       couplingNote: 'Independent rotation (driven by Middle)',
       chars: ['E', '2', 'L', '8', 'P', '9', 'C', '4'],
-      initialStep: 4,
+      initialStep: 7,
     },
   ],
 };

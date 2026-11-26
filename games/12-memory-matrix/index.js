@@ -242,7 +242,7 @@ export function mount(root, ctx) {
         setFeedback('success', 'All 8 symbol pairs decrypted! Memory Matrix synchronized.');
         scheduleTimeout(() => {
           ctx.complete();
-        }, 900);
+        }, 500);
       }
     } finally {
       verifying = false;

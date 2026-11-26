@@ -318,7 +318,7 @@ export function mount(root, ctx) {
         setFeedback('success', 'Optical link locked! Laser signal acquired by Data Receiver.');
         trackTimeout(() => {
           ctx.complete();
-        }, 900);
+        }, 500);
       } else {
         setFeedback('warning', 'Beam struck receiver, but optical array config was not accepted.');
       }

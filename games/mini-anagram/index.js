@@ -335,7 +335,7 @@ export function mount(root, ctx) {
     $('.ag-whisper').textContent = '';
     setFeedback('success', '✅ All labels restored. The lab hums back to life…');
     renderChrome();
-    later(() => { if (!completed) { completed = true; ctx.complete(); } }, 1200);
+    later(() => { if (!completed) { completed = true; ctx.complete(); } }, 500);
   }
 
   // ── listeners ──

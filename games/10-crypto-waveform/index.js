@@ -309,7 +309,7 @@ export function mount(root, ctx) {
 
         trackTimeout(() => {
           ctx.complete();
-        }, 900);
+        }, 400);
       }
     } finally {
       verifying = false;

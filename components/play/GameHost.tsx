@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { CHECKPOINTS, HINT_COSTS } from "@/lib/config";
+import { SLOTS } from "@/lib/registry";
 import type { Slot } from "@/lib/registry";
 import { api, formatClock, HttpError, type PlayerState } from "@/lib/client/api";
 import { useNow } from "./hooks";
@@ -112,6 +113,9 @@ export function GameHost({ slot, progressKey, onResync, onState, onScore, toast 
         setMeta(mod.meta);
         root.innerHTML = "";
         instance = mod.mount(root, ctx);
+        // Warm up the next game's code now, so it appears instantly after "Continue".
+        const next = SLOTS[index + 1];
+        if (next) loadGame(next.gameId).catch(() => {});
       })
       .catch((err) => {
         console.error("[game] failed to load", gameId, err);

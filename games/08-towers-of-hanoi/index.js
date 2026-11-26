@@ -8,6 +8,14 @@ export const meta = {
   estimatedMinutes: 10,
 };
 
+const TOTAL_DISKS = CONTENT.initialPegs.reduce((n, p) => n + p.length, 0);
+
+// "BLK-1 · 128MB" -> the size part is hidden on narrow screens (game.css)
+function diskLabelHtml(label) {
+  const [name, size] = String(label).split(' · ');
+  return size ? `${name}<span class="th-disk-size"> · ${size}</span>` : name;
+}
+
 function serializePegs(pegs) {
   return pegs.map((peg) => `[${peg.join(',')}]`).join(',');
 }
@@ -23,13 +31,17 @@ export function mount(root, ctx) {
 
   const saved = (ctx.progress && typeof ctx.progress.get === 'function' ? ctx.progress.get() : null) || {};
 
-  let pegs =
-    Array.isArray(saved.pegs) && saved.pegs.length === 3
-      ? saved.pegs.map((p) => (Array.isArray(p) ? p.map(Number) : []))
-      : CONTENT.initialPegs.map((p) => [...p]);
+  const savedOk =
+    Array.isArray(saved.pegs) &&
+    saved.pegs.length === 3 &&
+    saved.pegs.every(Array.isArray) &&
+    saved.pegs.reduce((n, p) => n + p.length, 0) === TOTAL_DISKS;
+  let pegs = savedOk
+    ? saved.pegs.map((p) => p.map(Number))
+    : CONTENT.initialPegs.map((p) => [...p]);
 
-  let moves = typeof saved.moves === 'number' ? saved.moves : 0;
-  let solved = Boolean(saved.solved);
+  let moves = savedOk && typeof saved.moves === 'number' ? saved.moves : 0;
+  let solved = savedOk && Boolean(saved.solved);
   let selectedPeg = null;
   let verifying = false;
 
@@ -67,7 +79,7 @@ export function mount(root, ctx) {
         <div class="bb-stat__lbl">Moves (Best: ${CONTENT.optimalMoves})</div>
       </div>
       <div class="bb-stat">
-        <div class="bb-stat__val" data-stat="migrated">0 / 4</div>
+        <div class="bb-stat__val" data-stat="migrated">0 / ${TOTAL_DISKS}</div>
         <div class="bb-stat__lbl">Rack C Stack</div>
       </div>
       <div class="bb-stat">
@@ -159,14 +171,14 @@ export function mount(root, ctx) {
             <div
               class="th-disk${isTop ? ' is-top' : ''}${isLifted ? ' is-lifted' : ''}"
               style="width: ${info.widthPct}%"
-            >${info.label}</div>
+            >${diskLabelHtml(info.label)}</div>
           `;
         })
         .join('');
     });
 
     statMovesEl.textContent = String(moves);
-    statMigratedEl.textContent = `${pegs[2].length} / 4`;
+    statMigratedEl.textContent = `${pegs[2].length} / ${TOTAL_DISKS}`;
 
     if (selectedPeg !== null && pegs[selectedPeg].length > 0) {
       statHeldEl.textContent = `BLK-${pegs[selectedPeg][0]}`;
@@ -195,7 +207,7 @@ export function mount(root, ctx) {
 
         trackTimeout(() => {
           ctx.complete();
-        }, 900);
+        }, 400);
       }
     } finally {
       verifying = false;
@@ -249,7 +261,7 @@ export function mount(root, ctx) {
     saveProgress();
     renderUI();
 
-    if (pegs[2].length === 4) {
+    if (pegs[2].length === TOTAL_DISKS) {
       validateMigration();
     }
   }
@@ -273,7 +285,7 @@ export function mount(root, ctx) {
   );
 
   renderUI();
-  if (!solved && pegs[2].length === 4) {
+  if (!solved && pegs[2].length === TOTAL_DISKS) {
     validateMigration();
   }
 

@@ -225,7 +225,7 @@ export function mount(root, ctx) {
         ['ok', 'archive node 7 is awake. welcome back, operator.'],
       ], 'stagger');
       setFeedback('success', '✅ ACCESS GRANTED. The dead terminal lives again!');
-      later(finish, 1200);
+      later(finish, 500);
       return;
     }
     st.wrong += 1;

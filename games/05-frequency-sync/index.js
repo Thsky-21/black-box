@@ -242,7 +242,7 @@ export function mount(root, ctx) {
         setFeedback('success', 'All 3 carrier channels locked in phase! Frequency synchronized.');
         trackTimeout(() => {
           ctx.complete();
-        }, 900);
+        }, 500);
       }
     } finally {
       verifying = false;

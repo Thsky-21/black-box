@@ -303,7 +303,7 @@ export function mount(root, ctx) {
       renderSubmit();
       boxEls.forEach((el) => el.classList.add('is-solved'));
       setFeedback('success', '✅ All four gates identified. The boxes are open!');
-      later(() => { if (!completed) { completed = true; ctx.complete(); } }, 1200);
+      later(() => { if (!completed) { completed = true; ctx.complete(); } }, 500);
     } else {
       renderSubmit();
       setFeedback('error', '❌ Not quite. Keep probing.');

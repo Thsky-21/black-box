@@ -3,5 +3,5 @@
  */
 
 export const ANSWERS = {
-  hanoi_state: '[],[],[1,2,3,4]',
+  hanoi_state: '[],[],[1,2,3,4,5]',
 };

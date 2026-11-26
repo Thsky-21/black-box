@@ -322,7 +322,7 @@ export function mount(root, ctx) {
       done = true;
       setFeedback('success', '✅ All three channels echoed perfectly. Board unlocked!');
       renderControls();
-      later(() => { if (!completed) { completed = true; ctx.complete(); } }, 1300);
+      later(() => { if (!completed) { completed = true; ctx.complete(); } }, 500);
       return;
     }
     busy = true;   // hold the board during the transition

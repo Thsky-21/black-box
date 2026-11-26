@@ -383,7 +383,7 @@ export function mount(root, ctx) {
   function finish() {
     setFeedback('expr', 'success', '✅ Board decoded. You know exactly what it does.');
     board.classList.add('is-solved');
-    later(() => { if (!completed) { completed = true; ctx.complete(); } }, 1200);
+    later(() => { if (!completed) { completed = true; ctx.complete(); } }, 500);
   }
 
   // ── events ──

@@ -488,7 +488,7 @@ export function mount(root, ctx) {
       state.shown = value;
       save();
       showSolved();
-      later(callComplete, 1400);
+      later(callComplete, 500);
     } else {
       submitBtn.textContent = 'Unseal';
       replay(answer, 'is-wrong');

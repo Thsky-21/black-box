@@ -215,7 +215,7 @@ export function mount(root, ctx) {
   function finish() {
     setFeedback('success', '✅ All six devices named. The wire goes quiet…');
     root.querySelector('.mr-grid').classList.add('is-done');
-    later(() => { if (!completed) { completed = true; ctx.complete(); } }, 1200);
+    later(() => { if (!completed) { completed = true; ctx.complete(); } }, 500);
   }
 
   cards.forEach((el, n) => {

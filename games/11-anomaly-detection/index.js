@@ -233,7 +233,7 @@ export function mount(root, ctx) {
 
         scheduleTimeout(() => {
           ctx.complete();
-        }, 900);
+        }, 500);
       }
     } finally {
       verifying = false;

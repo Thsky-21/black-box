@@ -317,7 +317,7 @@ export function mount(root, ctx) {
         restart(el, 'is-wave');
       });
       setFeedback('success', '✅ Every bulb is in the right socket. Happy Diwali!');
-      later(() => { if (!completed) { completed = true; ctx.complete(); } }, 1800);
+      later(() => { if (!completed) { completed = true; ctx.complete(); } }, 500);
     } else {
       renderAnswer();
       setFeedback('error', '❌ Not quite. Keep unscrewing.');

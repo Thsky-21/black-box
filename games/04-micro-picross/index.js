@@ -228,7 +228,7 @@ export function mount(root, ctx) {
         setFeedback('success', 'Retro Floppy Disk bitmap decoded! Sector integrity verified.');
         trackTimeout(() => {
           ctx.complete();
-        }, 900);
+        }, 500);
       } else {
         setFeedback('error', 'Sector not confirmed — wait a moment, then mark any empty cell with × to retry.');
       }

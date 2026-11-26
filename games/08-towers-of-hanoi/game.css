@@ -45,7 +45,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  min-height: 250px;
+  min-height: 262px;
   padding: 24px 12px 14px;
   border-radius: 16px;
   border: 1.5px solid var(--border);
@@ -92,7 +92,7 @@
   left: 50%;
   transform: translateX(-50%);
   width: 8px;
-  height: 170px;
+  height: 182px;
   border-radius: 4px 4px 0 0;
   background: linear-gradient(180deg, rgba(var(--purple-rgb), 0.45), rgba(42, 42, 58, 0.9));
   border: 1px solid rgba(var(--purple-rgb), 0.35);
@@ -141,15 +141,18 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: 7px;
-  min-height: 168px;
+  gap: 6px;
+  min-height: 178px;
   padding-bottom: 4px;
   pointer-events: none;
 }
 
 /* Glowing Data Block (Disk) using --purple and --purple-light */
 .game-08-towers-of-hanoi .th-disk {
-  height: 32px;
+  height: 30px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
   border-radius: 9px;
   display: flex;
   align-items: center;
@@ -205,12 +208,26 @@
   }
 
   .game-08-towers-of-hanoi .th-rack {
-    min-height: 210px;
+    min-height: 220px;
     padding: 16px 6px 10px;
   }
 
+  .game-08-towers-of-hanoi .th-spine {
+    height: 150px;
+  }
+
+  .game-08-towers-of-hanoi .th-stack {
+    gap: 5px;
+    min-height: 150px;
+  }
+
   .game-08-towers-of-hanoi .th-disk {
-    height: 28px;
+    height: 24px;
     font-size: 9px;
+    letter-spacing: 0;
+  }
+
+  .game-08-towers-of-hanoi .th-disk-size {
+    display: none;
   }
 }

@@ -17,3 +17,8 @@ A concentric 4-ring decryption lock puzzle built as a standalone Vanilla ES modu
 - `answers.js` — Target alignment answer (`X,7,B,9`)
 - `game.css` — Scoped `.game-15-cipher-wheels` styles
 - `preview.html` — Standalone local browser harness
+
+## Difficulty (2026-11-26)
+- Start steps `2,1,7,7` (Core, Inner, Middle, Outer); was `5,4,1,4`.
+- Minimum moves by BFS over the real move rules (both directions, coupling included): **11** (was 8). Solved state steps mod 8 = `6,6,4,3`.
+- `ctx.complete()` fires 400 ms after the server confirms (was 650 ms).

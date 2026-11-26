@@ -346,7 +346,7 @@ export function mount(root, ctx) {
 
           trackTimeout(() => {
             ctx.complete();
-          }, 900);
+          }, 500);
           return;
         }
       }
