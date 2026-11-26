@@ -19,8 +19,8 @@ Read this first when starting a new session. Everything below is true as of the 
 |---|---|---|
 | 1 | `01-server-routing`, `02-data-escape` (made easy 2026-11-26: 4 slides min, 696 winning states), `03-laser-bounce`, `04-micro-picross`, `05-frequency-sync` (Aayush) | `bb-sealed-gates` (Akash) |
 | 2 | `mini-circuit-match`, `mini-led-echo`, `mini-morse-riddles`, `mini-logic-gates` (Akash's worktree), `06-codebreaker` (Aayush) | `bb-heartbeat` (Akash) |
-| 3 (added 2026-11-26) | `11-anomaly-detection`, `12-memory-matrix` (moved from CP1), `08-towers-of-hanoi`, `09-hex-core-bypass` (moved from CP2) | `bb-diwali-lights` (The Diwali Lights Box, answer `RED,WHITE|GREEN|BLUE,YELLOW`) |
-| 4 | `mini-dead-terminal`, `10-crypto-waveform`, `07-constraint-password`, `14-sonar-ping`, `13-gravity-node`, `15-cipher-wheels` | `bb-silent-led` (The Silent LED, Wheatstone bridge, answer `rx` = 4191) |
+| 3 (added 2026-11-26) | `11-anomaly-detection`, `12-memory-matrix` (moved from CP1), `08-towers-of-hanoi`, `09-hex-core-bypass` (moved from CP2), `15-cipher-wheels` (moved from CP4) | `bb-diwali-lights` (The Diwali Lights Box, answer `RED,WHITE|GREEN|BLUE,YELLOW`) |
+| 4 | `mini-dead-terminal`, `10-crypto-waveform`, `07-constraint-password`, `14-sonar-ping`, `13-gravity-node` | `bb-silent-led` (The Silent LED, Wheatstone bridge, answer `rx` = 4191) |
 | 5 (finale) | none | `bb-final-transmission` (3 sealed op-amp modules + XY-scope finale; keys `alpha`/`beta`/`gamma`) |
 
 The structure is now **25 games (5 checkpoints, 20 mini + 5 Black Box), max 1500 pts** (`CHECKPOINTS = 5`, `TOTAL_SLOTS = 25` in `lib/config.ts`; `lib/registry.ts` lists each checkpoint as `{ mini, blackbox }`, gives every slot `of` = games in its checkpoint, and exports `CHECKPOINT_SIZES` and `MAX_POINTS`; `GAMES_PER_CHECKPOINT` no longer exists). Both CP4 games were built by agents in `.claude/worktrees/` on branches `game/bb-silent-led` / `game/bb-final-transmission` and copied in; README in each folder. GameHost's Solved-box fallback is now **8 s** (was 1.5 s) because Final Transmission's finale takes ~5 s before `ctx.complete()`. Timer stays 45 min (Akash's call).
@@ -129,7 +129,7 @@ Remote: `origin` → https://github.com/Thsky-21/black-box.git, default branch `
 
 ## Game structure & scoring (decided; replaces the reference's 8 checkpoints)
 
-- **5 checkpoints.** Checkpoints 1–2 = **5 mini games + 1 Black Box game** each; checkpoint 3 = **4 mini + 1 Black Box** (Diwali Lights); checkpoint 4 = **6 mini + 1 Black Box** (Silent LED); checkpoint 5 (finale) = **1 Black Box game** (Final Transmission). In total: **20 mini games and 5 Black Box games (25 games total)**.
+- **5 checkpoints.** Checkpoints 1–4 = **5 mini games + 1 Black Box game** each (6 games; Black Boxes: Sealed Gates, Heartbeat, Diwali Lights, Silent LED); checkpoint 5 (finale) = **1 Black Box game** (Final Transmission). In total: **20 mini games and 5 Black Box games (25 games total)**.
 - **Wording on the site:** always say **"checkpoint"** (e.g. "Checkpoint 2 of 5 · Game 3 of 6", "Checkpoint 5 of 5 · Game 1 of 1"). Never use the word "round" in the UI.
 - **Points:** each mini game = **50**, each Black Box game = **100**. Maximum without hints = 20×50 + 5×100 = **1500**.
 - **Black Box game** = a logic puzzle from electronics. Inside it, a team may **buy up to 3 hints, in order, costing 15, 25 and 35 points** (a Black Box solved after 2 hints nets 60). Points are deducted on the server immediately, so buying hints also lowers the team's leaderboard position. Hint text is stored and served only by the server, revealed one at a time on purchase. A team that can't afford a hint can't buy it (score never goes below 0).

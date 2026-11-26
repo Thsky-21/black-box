@@ -1,7 +1,6 @@
 // Order of play: checkpoint → its mini games, then its Black Box game.
-// Checkpoints 1–2: 5 mini games + 1 Black Box. Checkpoint 3: 4 mini games + 1
-// Black Box. Checkpoint 4: 6 mini games + 1 Black Box. Checkpoint 5 (the
-// finale): one Black Box game only. Public (game ids are not secret).
+// Checkpoints 1–4: 5 mini games + 1 Black Box each (6 games). Checkpoint 5
+// (the finale): one Black Box game only. Public (game ids are not secret).
 // Answers/hints live in server/games.ts.
 // When a game is integrated, place its id here AND register its
 // answers in server/games.ts.
@@ -17,7 +16,7 @@ const ORDER: readonly { mini: readonly string[]; blackbox: readonly string[] }[]
     blackbox: ["bb-heartbeat"],
   },
   {
-    mini: ["11-anomaly-detection", "12-memory-matrix", "08-towers-of-hanoi", "09-hex-core-bypass"],
+    mini: ["11-anomaly-detection", "12-memory-matrix", "08-towers-of-hanoi", "09-hex-core-bypass", "15-cipher-wheels"],
     blackbox: ["bb-diwali-lights"],
   },
   {
@@ -27,7 +26,6 @@ const ORDER: readonly { mini: readonly string[]; blackbox: readonly string[] }[]
       "07-constraint-password",
       "14-sonar-ping",
       "13-gravity-node",
-      "15-cipher-wheels",
     ],
     blackbox: ["bb-silent-led"],
   },
