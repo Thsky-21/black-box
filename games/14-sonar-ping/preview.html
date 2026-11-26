@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preview — 14-sonar-ping</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../_shared/theme.css" />
+  <link rel="stylesheet" href="./game.css" />
+  <style>
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+    }
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 860px;
+      margin: 16px auto 0;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .preview-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--purple-light);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    #root {
+      max-width: 860px;
+      margin: 28px auto 60px;
+      padding: 0 20px;
+    }
+    .preview-h1 {
+      text-align: center;
+      font-size: 30px;
+      font-weight: 700;
+      margin: 12px 0 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <span class="preview-title">BlackBox Preview · 14-sonar-ping</span>
+    <button id="reset" class="bb-btn bb-btn--ghost" style="padding: 8px 14px; font-size: 12px;">Reset Progress</button>
+  </div>
+  <h1 class="preview-h1" id="title">Sonar Ping</h1>
+  <div id="root"></div>
+
+  <script type="module">
+    import { meta, mount } from './index.js';
+    import { ANSWERS } from './answers.js';
+
+    const KEY = 'preview:' + meta.id;
+    const norm = (v) => String(v).trim().toUpperCase();
+    const ctrl = new AbortController();
+
+    const ctx = {
+      signal: ctrl.signal,
+      complete: () => {
+        console.log('✅ COMPLETE — ctx.complete() triggered');
+        alert('Game complete — ctx.complete() called!');
+      },
+      checkAnswer: async (key, value) =>
+        [].concat(ANSWERS[key] ?? []).map(norm).includes(norm(value)),
+      progress: {
+        get: () => JSON.parse(sessionStorage.getItem(KEY) || '{}'),
+        set: (obj) => sessionStorage.setItem(KEY, JSON.stringify(obj)),
+      },
+    };
+
+    document.title = 'Preview — ' + meta.title;
+    document.getElementById('title').textContent = meta.title;
+
+    const handle = mount(document.getElementById('root'), ctx);
+
+    document.getElementById('reset').onclick = () => {
+      ctrl.abort();
+      if (handle && typeof handle.unmount === 'function') handle.unmount();
+      sessionStorage.removeItem(KEY);
+      location.reload();
+    };
+  </script>
+</body>
+</html>

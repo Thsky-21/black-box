@@ -1,0 +1,296 @@
+/* ═══ 06-codebreaker — Scoped Game Styles ═══ */
+
+.game-06-codebreaker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  color: var(--text);
+  font-family: var(--font);
+  user-select: none;
+}
+
+.game-06-codebreaker .cb-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 20px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.game-06-codebreaker .cb-panel {
+  background: rgba(10, 10, 20, 0.72);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(var(--purple-rgb), 0.28);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.4),
+    0 0 32px rgba(var(--purple-rgb), 0.1);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.game-06-codebreaker .cb-panel.is-solved {
+  border-color: rgba(var(--green-rgb), 0.75);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.4),
+    0 0 40px rgba(var(--green-rgb), 0.25);
+}
+
+.game-06-codebreaker .cb-panel.is-locked {
+  border-color: rgba(var(--red-rgb), 0.7);
+  box-shadow: 0 0 36px rgba(var(--red-rgb), 0.25);
+}
+
+.game-06-codebreaker .cb-panel-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--purple-light);
+}
+
+/* 4-Digit Input Slots */
+.game-06-codebreaker .cb-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.game-06-codebreaker .cb-slots.is-shake {
+  animation: bb-shake 0.35s;
+}
+
+.game-06-codebreaker .cb-slot {
+  width: 100%;
+  height: 68px;
+  text-align: center;
+  background: var(--surface);
+  border: 2px solid rgba(var(--purple-rgb), 0.38);
+  border-radius: 14px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 700;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s, transform 0.15s;
+}
+
+.game-06-codebreaker .cb-slot:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(var(--purple-rgb), 0.22);
+  transform: translateY(-2px);
+}
+
+.game-06-codebreaker .cb-slot.is-correct {
+  border-color: var(--green);
+  background: rgba(var(--green-rgb), 0.14);
+  color: var(--green);
+  box-shadow: 0 0 24px rgba(var(--green-rgb), 0.4);
+  animation: game-06-codebreaker-flash 0.55s var(--ease-spring);
+}
+
+.game-06-codebreaker .cb-slot:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Quick Keypad */
+.game-06-codebreaker .cb-keypad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.game-06-codebreaker .cb-key {
+  padding: 10px 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.game-06-codebreaker .cb-key:hover:not(:disabled) {
+  border-color: var(--purple-light);
+  background: rgba(var(--purple-rgb), 0.18);
+  color: #fff;
+}
+
+.game-06-codebreaker .cb-key:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.game-06-codebreaker .cb-key:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.game-06-codebreaker .cb-submit-row {
+  display: flex;
+  gap: 10px;
+}
+
+.game-06-codebreaker .cb-submit-row .bb-btn {
+  flex: 1;
+  padding: 12px 16px;
+}
+
+/* Scrollable History Log (--surface background) */
+.game-06-codebreaker .cb-history-box {
+  flex: 1;
+  min-height: 280px;
+  max-height: 330px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-06-codebreaker .cb-history-box::-webkit-scrollbar {
+  width: 5px;
+}
+
+.game-06-codebreaker .cb-history-box::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.game-06-codebreaker .cb-history-empty {
+  margin: auto;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  padding: 20px;
+}
+
+.game-06-codebreaker .cb-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  animation: game-06-codebreaker-row-in 0.25s var(--ease-spring);
+}
+
+.game-06-codebreaker .cb-history-row.is-win {
+  border-color: rgba(var(--green-rgb), 0.7);
+  background: rgba(var(--green-rgb), 0.1);
+}
+
+.game-06-codebreaker .cb-row-idx {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 26px;
+}
+
+.game-06-codebreaker .cb-row-digits {
+  display: flex;
+  gap: 6px;
+}
+
+.game-06-codebreaker .cb-row-digit {
+  width: 30px;
+  height: 32px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.game-06-codebreaker .cb-pegs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.game-06-codebreaker .cb-peg {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: rgba(42, 42, 58, 0.8);
+  border: 1px solid #3c3c54;
+}
+
+.game-06-codebreaker .cb-peg.is-exact {
+  background: var(--green);
+  border-color: #96ffbe;
+  box-shadow: 0 0 10px rgba(var(--green-rgb), 0.7);
+}
+
+.game-06-codebreaker .cb-peg.is-partial {
+  background: var(--amber);
+  border-color: #ffd07b;
+  box-shadow: 0 0 10px rgba(var(--amber-rgb), 0.65);
+}
+
+.game-06-codebreaker .cb-legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.game-06-codebreaker .cb-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@keyframes game-06-codebreaker-flash {
+  0% { transform: scale(0.92); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@keyframes game-06-codebreaker-row-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 680px) {
+  .game-06-codebreaker .cb-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .game-06-codebreaker .cb-slot {
+    height: 58px;
+    font-size: 24px;
+  }
+}

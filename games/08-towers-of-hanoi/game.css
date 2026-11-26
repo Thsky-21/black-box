@@ -1,0 +1,216 @@
+/* ═══ 08-towers-of-hanoi — Scoped Game Styles ═══ */
+
+.game-08-towers-of-hanoi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  color: var(--text);
+  font-family: var(--font);
+  user-select: none;
+}
+
+.game-08-towers-of-hanoi .th-stage-shell {
+  width: 100%;
+  padding: 22px 20px;
+  background: rgba(10, 10, 20, 0.72);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(var(--purple-rgb), 0.28);
+  border-radius: 20px;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.45),
+    0 0 36px rgba(var(--purple-rgb), 0.12);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.game-08-towers-of-hanoi .th-stage-shell.is-solved {
+  border-color: rgba(var(--green-rgb), 0.75);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.45),
+    0 0 42px rgba(var(--green-rgb), 0.28);
+}
+
+.game-08-towers-of-hanoi .th-racks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.game-08-towers-of-hanoi .th-rack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 250px;
+  padding: 24px 12px 14px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.game-08-towers-of-hanoi .th-rack:hover:not(:disabled) {
+  border-color: rgba(var(--purple-rgb), 0.6);
+  background: rgba(var(--purple-rgb), 0.06);
+  box-shadow: 0 0 0 2px rgba(var(--purple-rgb), 0.15);
+}
+
+.game-08-towers-of-hanoi .th-rack.is-dest {
+  border-color: rgba(var(--teal-rgb), 0.32);
+}
+
+.game-08-towers-of-hanoi .th-rack.is-dest:hover:not(:disabled) {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px rgba(var(--teal-rgb), 0.2);
+}
+
+.game-08-towers-of-hanoi .th-rack.is-selected {
+  border-color: var(--teal);
+  background: rgba(var(--teal-rgb), 0.08);
+  box-shadow: 0 0 22px rgba(var(--teal-rgb), 0.22);
+}
+
+.game-08-towers-of-hanoi .th-rack.is-shake {
+  animation: bb-shake 0.35s;
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px rgba(var(--red-rgb), 0.25);
+}
+
+.game-08-towers-of-hanoi .th-rack:disabled {
+  cursor: default;
+}
+
+/* Central Vertical Server Spine */
+.game-08-towers-of-hanoi .th-spine {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 170px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, rgba(var(--purple-rgb), 0.45), rgba(42, 42, 58, 0.9));
+  border: 1px solid rgba(var(--purple-rgb), 0.35);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.game-08-towers-of-hanoi .th-rack.is-dest .th-spine {
+  background: linear-gradient(180deg, rgba(var(--teal-rgb), 0.55), rgba(42, 42, 58, 0.9));
+  border-color: rgba(var(--teal-rgb), 0.45);
+}
+
+/* Rack Base Plate */
+.game-08-towers-of-hanoi .th-base {
+  width: 92%;
+  height: 8px;
+  border-radius: 4px;
+  background: #2e2e42;
+  border: 1px solid #444460;
+  position: relative;
+  z-index: 2;
+  margin-top: 2px;
+}
+
+.game-08-towers-of-hanoi .th-rack-label {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  z-index: 2;
+}
+
+.game-08-towers-of-hanoi .th-rack.is-dest .th-rack-label {
+  color: var(--teal);
+}
+
+/* Stack Container (bottom-aligned) */
+.game-08-towers-of-hanoi .th-stack {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  min-height: 168px;
+  padding-bottom: 4px;
+  pointer-events: none;
+}
+
+/* Glowing Data Block (Disk) using --purple and --purple-light */
+.game-08-towers-of-hanoi .th-disk {
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--text);
+  background: linear-gradient(135deg, rgba(var(--purple-rgb), 0.42), rgba(var(--purple-rgb), 0.2));
+  border: 1.5px solid var(--purple);
+  box-shadow:
+    0 0 14px rgba(var(--purple-rgb), 0.35),
+    inset 0 1px 0 rgba(166, 141, 255, 0.45);
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s, box-shadow 0.2s;
+}
+
+.game-08-towers-of-hanoi .th-disk.is-top {
+  border-color: var(--purple-light);
+  box-shadow:
+    0 0 18px rgba(var(--purple-rgb), 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.game-08-towers-of-hanoi .th-disk.is-lifted {
+  transform: translateY(-16px) scale(1.03);
+  border-color: var(--teal);
+  background: linear-gradient(135deg, rgba(var(--teal-rgb), 0.38), rgba(var(--purple-rgb), 0.28));
+  color: #b8fff0;
+  box-shadow:
+    0 12px 24px rgba(var(--teal-rgb), 0.35),
+    0 0 20px rgba(var(--teal-rgb), 0.5);
+}
+
+.game-08-towers-of-hanoi .th-stage-shell.is-solved .th-rack.is-dest .th-disk {
+  border-color: var(--green);
+  background: linear-gradient(135deg, rgba(var(--green-rgb), 0.35), rgba(var(--teal-rgb), 0.25));
+  box-shadow: 0 0 18px rgba(var(--green-rgb), 0.45);
+}
+
+.game-08-towers-of-hanoi .th-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 680px) {
+  .game-08-towers-of-hanoi .th-racks {
+    gap: 8px;
+  }
+
+  .game-08-towers-of-hanoi .th-rack {
+    min-height: 210px;
+    padding: 16px 6px 10px;
+  }
+
+  .game-08-towers-of-hanoi .th-disk {
+    height: 28px;
+    font-size: 9px;
+  }
+}

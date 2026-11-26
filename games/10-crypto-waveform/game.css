@@ -1,0 +1,214 @@
+/* ═══ 10-crypto-waveform — Scoped Oscilloscope Styles ═══ */
+
+.game-10-crypto-waveform {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  color: var(--text);
+  font-family: var(--font);
+  user-select: none;
+}
+
+.game-10-crypto-waveform .cw-scope-shell {
+  width: 100%;
+  padding: 16px;
+  background: rgba(10, 10, 20, 0.78);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(var(--purple-rgb), 0.3);
+  border-radius: 20px;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.5),
+    0 0 36px rgba(var(--purple-rgb), 0.12);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.game-10-crypto-waveform .cw-scope-shell.is-solved {
+  border-color: var(--green);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.5),
+    0 0 46px rgba(var(--green-rgb), 0.42);
+  animation: game-10-crypto-waveform-flash 0.55s var(--ease-spring);
+}
+
+/* Dark Terminal Canvas with Graph-Paper CSS Grid Overlay */
+.game-10-crypto-waveform .cw-canvas-frame {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  background-color: var(--term-bg);
+  background-image:
+    linear-gradient(to right, rgba(124, 92, 252, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 92, 252, 0.08) 1px, transparent 1px);
+  background-size: 36px 26px;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.game-10-crypto-waveform .cw-scope-shell.is-solved .cw-canvas-frame {
+  border-color: var(--green);
+  box-shadow: inset 0 0 32px rgba(var(--green-rgb), 0.22);
+}
+
+.game-10-crypto-waveform .cw-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.game-10-crypto-waveform .cw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 0 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.game-10-crypto-waveform .cw-legend-items {
+  display: flex;
+  gap: 18px;
+}
+
+.game-10-crypto-waveform .cw-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.game-10-crypto-waveform .cw-swatch-target {
+  width: 18px;
+  height: 0;
+  border-top: 2.5px dashed var(--amber);
+}
+
+.game-10-crypto-waveform .cw-swatch-live {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--teal);
+  box-shadow: 0 0 8px var(--teal);
+}
+
+/* Sliders Panel */
+.game-10-crypto-waveform .cw-controls {
+  width: 100%;
+  margin-top: 18px;
+  padding: 20px 22px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.game-10-crypto-waveform .cw-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-10-crypto-waveform .cw-slider-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.game-10-crypto-waveform .cw-slider-name {
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--purple-light);
+  font-weight: 600;
+}
+
+.game-10-crypto-waveform .cw-slider-val {
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* Custom Range Slider Styling */
+.game-10-crypto-waveform .cw-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.game-10-crypto-waveform .cw-range:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(var(--purple-rgb), 0.16);
+}
+
+.game-10-crypto-waveform .cw-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 2px solid #d6fff6;
+  box-shadow: 0 0 12px rgba(var(--teal-rgb), 0.75);
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-spring), box-shadow 0.15s;
+}
+
+.game-10-crypto-waveform .cw-range::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 18px var(--teal);
+}
+
+.game-10-crypto-waveform .cw-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 2px solid #d6fff6;
+  box-shadow: 0 0 12px rgba(var(--teal-rgb), 0.75);
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-spring), box-shadow 0.15s;
+}
+
+.game-10-crypto-waveform .cw-range:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.game-10-crypto-waveform .cw-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+@keyframes game-10-crypto-waveform-flash {
+  0% { transform: scale(0.99); }
+  50% { transform: scale(1.01); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 680px) {
+  .game-10-crypto-waveform .cw-scope-shell {
+    padding: 10px;
+  }
+
+  .game-10-crypto-waveform .cw-controls {
+    padding: 14px 16px;
+  }
+}

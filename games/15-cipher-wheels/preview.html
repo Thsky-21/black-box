@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>15 — Cipher Wheels (Preview)</title>
+  <link rel="stylesheet" href="../_shared/theme.css" />
+  <link rel="stylesheet" href="./game.css" />
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg, #0a0a0f);
+      color: var(--text, #eef0f8);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+    }
+    .preview-shell {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-shell">
+    <div id="game-root"></div>
+  </div>
+  <script type="module">
+    import { mount } from './index.js';
+    import { ANSWERS } from './answers.js';
+
+    const ac = new AbortController();
+    const root = document.getElementById('game-root');
+    let saved = null;
+
+    mount(root, {
+      signal: ac.signal,
+      checkAnswer(key, val) {
+        return String(val).trim() === String(ANSWERS[key]).trim();
+      },
+      progress: {
+        get: () => saved,
+        set: (v) => {
+          saved = v;
+        },
+      },
+      complete(payload) {
+        console.log('Cipher Wheels Completed:', payload);
+      },
+    });
+  </script>
+</body>
+</html>

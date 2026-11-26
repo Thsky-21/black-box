@@ -1,0 +1,127 @@
+/* ═══ 13-gravity-node — Scoped Orbital Canvas Styles ═══ */
+
+.game-13-gravity-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  color: var(--text);
+  font-family: var(--font);
+  user-select: none;
+}
+
+.game-13-gravity-node .gn-stage-shell {
+  width: 100%;
+  max-width: 632px;
+  padding: 16px;
+  background: rgba(10, 10, 20, 0.78);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(var(--purple-rgb), 0.3);
+  border-radius: 20px;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.5),
+    0 0 36px rgba(var(--purple-rgb), 0.14);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.game-13-gravity-node .gn-stage-shell.is-shake {
+  animation: bb-shake 0.35s;
+  border-color: rgba(var(--red-rgb), 0.75);
+}
+
+.game-13-gravity-node .gn-stage-shell.is-solved {
+  border-color: var(--green);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.5),
+    0 0 46px rgba(var(--green-rgb), 0.38);
+  animation: game-13-gravity-node-win 0.55s var(--ease-spring);
+}
+
+/* Deep Space / Data Void Canvas Frame */
+.game-13-gravity-node .gn-canvas-frame {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  background-color: var(--term-bg);
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(124, 92, 252, 0.12) 0%, rgba(0, 0, 0, 0) 68%),
+    linear-gradient(to right, rgba(124, 92, 252, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 92, 252, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 30px 30px, 30px 30px;
+}
+
+.game-13-gravity-node .gn-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: default;
+}
+
+.game-13-gravity-node .gn-canvas.is-hover-well {
+  cursor: grab;
+}
+
+.game-13-gravity-node .gn-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.game-13-gravity-node .gn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* Glassmorphic FIRE PACKET Button (--card / #1a1a24, --teal text, --purple border) */
+.game-13-gravity-node .gn-fire-btn {
+  padding: 14px 34px;
+  border-radius: 12px;
+  background: #1a1a24;
+  color: var(--teal);
+  border: 1.5px solid var(--purple);
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 22px rgba(var(--purple-rgb), 0.28);
+  transition: all 0.2s;
+}
+
+.game-13-gravity-node .gn-fire-btn:hover:not(:disabled) {
+  background: rgba(var(--purple-rgb), 0.22);
+  border-color: var(--teal);
+  color: #b8fff0;
+  box-shadow: 0 0 28px rgba(var(--teal-rgb), 0.4);
+  transform: translateY(-1px);
+}
+
+.game-13-gravity-node .gn-fire-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.game-13-gravity-node .gn-fire-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@keyframes game-13-gravity-node-win {
+  0% { transform: scale(0.99); }
+  50% { transform: scale(1.015); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 680px) {
+  .game-13-gravity-node .gn-stage-shell {
+    padding: 10px;
+  }
+}
