@@ -1,0 +1,192 @@
+/* ═══ 11-anomaly-detection — Scoped CRT Matrix Styles ═══ */
+
+.game-11-anomaly-detection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  color: var(--text);
+  font-family: var(--font);
+  user-select: none;
+}
+
+.game-11-anomaly-detection .ad-terminal {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  padding: 18px;
+  background: var(--term-bg);
+  border: 2px solid var(--term-dim);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow:
+    0 0 50px rgba(0, 255, 65, 0.12),
+    inset 0 0 24px rgba(0, 18, 0, 0.7);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.game-11-anomaly-detection .ad-terminal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 255, 65, 0.025) 0px,
+    rgba(0, 255, 65, 0.025) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+.game-11-anomaly-detection .ad-flash-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--red-rgb), 0.28);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.game-11-anomaly-detection .ad-terminal.is-flash-error {
+  border-color: var(--red);
+  animation: bb-shake 0.35s;
+}
+
+.game-11-anomaly-detection .ad-terminal.is-flash-error .ad-flash-overlay {
+  animation: bb-flash-red 0.45s;
+}
+
+.game-11-anomaly-detection .ad-terminal.is-locked {
+  border-color: rgba(var(--red-rgb), 0.75);
+  box-shadow: 0 0 40px rgba(var(--red-rgb), 0.28);
+}
+
+.game-11-anomaly-detection .ad-terminal.is-solved {
+  border-color: var(--led-on);
+  box-shadow: 0 0 48px rgba(0, 255, 136, 0.35);
+}
+
+.game-11-anomaly-detection .ad-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+/* Normal Terminal Nodes (--term-dim default, --term-bright hover) */
+.game-11-anomaly-detection .ad-node {
+  aspect-ratio: 1 / 1;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 102, 32, 0.7);
+  background: rgba(0, 18, 0, 0.55);
+  color: var(--term-dim);
+  opacity: 0.92;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--mono);
+  transition:
+    color 0.14s,
+    border-color 0.14s,
+    background-color 0.14s,
+    box-shadow 0.14s,
+    transform 0.12s;
+}
+
+.game-11-anomaly-detection .ad-node:hover:not(:disabled) {
+  color: var(--term-bright);
+  border-color: var(--term-bright);
+  background: rgba(0, 255, 65, 0.1);
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.35);
+  opacity: 1;
+  transform: scale(1.06);
+  z-index: 3;
+}
+
+.game-11-anomaly-detection .ad-node:disabled {
+  cursor: not-allowed;
+}
+
+.game-11-anomaly-detection .ad-node-svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.game-11-anomaly-detection .ad-node-code {
+  font-size: 9px;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Subtle CSS-only Anomaly Difference */
+.game-11-anomaly-detection .ad-node.is-anomaly {
+  opacity: 0.72;
+}
+
+.game-11-anomaly-detection .ad-node.is-anomaly .ad-node-svg {
+  transform: rotate(9deg);
+}
+
+.game-11-anomaly-detection .ad-node.is-anomaly.is-purged {
+  opacity: 1;
+  color: var(--led-on);
+  border-color: var(--led-on);
+  background: rgba(0, 255, 136, 0.2);
+  box-shadow: 0 0 22px rgba(0, 255, 136, 0.7);
+  animation: game-11-anomaly-detection-purge 0.45s var(--ease-spring);
+}
+
+.game-11-anomaly-detection .ad-node.is-wrong-pick {
+  border-color: var(--red);
+  color: var(--red);
+  background: rgba(var(--red-rgb), 0.18);
+}
+
+.game-11-anomaly-detection .ad-penalty-wrap {
+  width: 100%;
+  max-width: 560px;
+  margin-top: 16px;
+}
+
+@keyframes game-11-anomaly-detection-purge {
+  0% { transform: scale(0.85); }
+  55% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 680px) {
+  .game-11-anomaly-detection .ad-terminal {
+    padding: 10px;
+  }
+
+  .game-11-anomaly-detection .ad-grid {
+    gap: 4px;
+  }
+
+  .game-11-anomaly-detection .ad-node-svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .game-11-anomaly-detection .ad-node-code {
+    font-size: 7.5px;
+  }
+}
