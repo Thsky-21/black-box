@@ -5,8 +5,6 @@
 //
 // Integrating a game: add its CSS import and a loader line below, put its id in
 // lib/registry.ts, and move its answers/hints to server/answers/ (see server/games.ts).
-import "@/games/demo-mini/game.css";
-import "@/games/demo-blackbox/game.css";
 import "@/games/bb-sealed-gates/game.css";
 import "@/games/bb-ohm-sweet-ohm/game.css";
 import "@/games/bb-heartbeat/game.css";
@@ -17,6 +15,17 @@ import "@/games/01-server-routing/game.css";
 import "@/games/02-data-escape/game.css";
 import "@/games/03-laser-bounce/game.css";
 import "@/games/04-micro-picross/game.css";
+import "@/games/05-frequency-sync/game.css";
+import "@/games/06-codebreaker/game.css";
+import "@/games/07-constraint-password/game.css";
+import "@/games/08-towers-of-hanoi/game.css";
+import "@/games/09-hex-core-bypass/game.css";
+import "@/games/10-crypto-waveform/game.css";
+import "@/games/11-anomaly-detection/game.css";
+import "@/games/12-memory-matrix/game.css";
+import "@/games/13-gravity-node/game.css";
+import "@/games/14-sonar-ping/game.css";
+import "@/games/15-cipher-wheels/game.css";
 import "@/games/mini-circuit-match/game.css";
 import "@/games/mini-led-echo/game.css";
 import "@/games/mini-morse-riddles/game.css";
@@ -49,8 +58,6 @@ export type GameModule = {
 };
 
 const LOADERS: Record<string, () => Promise<unknown>> = {
-  "demo-mini": () => import("@/games/demo-mini/index.js"),
-  "demo-blackbox": () => import("@/games/demo-blackbox/index.js"),
   "bb-sealed-gates": () => import("@/games/bb-sealed-gates/index.js"),
   "bb-ohm-sweet-ohm": () => import("@/games/bb-ohm-sweet-ohm/index.js"),
   "bb-heartbeat": () => import("@/games/bb-heartbeat/index.js"),
@@ -61,6 +68,17 @@ const LOADERS: Record<string, () => Promise<unknown>> = {
   "02-data-escape": () => import("@/games/02-data-escape/index.js"),
   "03-laser-bounce": () => import("@/games/03-laser-bounce/index.js"),
   "04-micro-picross": () => import("@/games/04-micro-picross/index.js"),
+  "05-frequency-sync": () => import("@/games/05-frequency-sync/index.js"),
+  "06-codebreaker": () => import("@/games/06-codebreaker/index.js"),
+  "07-constraint-password": () => import("@/games/07-constraint-password/index.js"),
+  "08-towers-of-hanoi": () => import("@/games/08-towers-of-hanoi/index.js"),
+  "09-hex-core-bypass": () => import("@/games/09-hex-core-bypass/index.js"),
+  "10-crypto-waveform": () => import("@/games/10-crypto-waveform/index.js"),
+  "11-anomaly-detection": () => import("@/games/11-anomaly-detection/index.js"),
+  "12-memory-matrix": () => import("@/games/12-memory-matrix/index.js"),
+  "13-gravity-node": () => import("@/games/13-gravity-node/index.js"),
+  "14-sonar-ping": () => import("@/games/14-sonar-ping/index.js"),
+  "15-cipher-wheels": () => import("@/games/15-cipher-wheels/index.js"),
   "mini-circuit-match": () => import("@/games/mini-circuit-match/index.js"),
   "mini-led-echo": () => import("@/games/mini-led-echo/index.js"),
   "mini-morse-riddles": () => import("@/games/mini-morse-riddles/index.js"),
