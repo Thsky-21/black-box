@@ -183,6 +183,16 @@ function TeamModal({ team, now, onClose, act }: { team: TeamRow; now: number; on
           <div className="ad-group__lbl">Help the team</div>
           <div className="ad-row">
             <ConfirmButton className="is-amber" disabled={busy || team.phase === "finished" || team.phase === "volunteer"} onConfirm={() => run("skipGame")}>⏭ Skip current game (0 pts)</ConfirmButton>
+            <ConfirmButton
+              className="is-red"
+              disabled={busy || team.phase === "finished" || team.phase === "volunteer"}
+              onConfirm={async () => {
+                // Team asked to skip: the game is completed with 0 pts, then up to 50 pts are taken off (never below 0).
+                if (!(await run("skipGame"))) return;
+                const penalty = Math.min(50, team.score);
+                if (penalty > 0) await run("adjustScore", { delta: -penalty });
+              }}
+            >⏭ Skip game (−50 pts)</ConfirmButton>
             <button className="ad-btn" disabled={busy} onClick={async () => { const r = await run("rejoinCode"); if (r?.code) setCode(String(r.code)); }}>🔑 Rejoin code (new laptop)</button>
           </div>
           {shownCode && (
