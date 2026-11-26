@@ -1,14 +1,14 @@
 import "server-only";
 import type { AnswerRule } from "../judge";
 
-// CP4 Black Box: The Diwali Lights Box. Value = "<sockets 1,5 sorted>|<socket 2>|<sockets 3,4 sorted>".
-// Wiring: 1 RED, 2 GREEN, 3 BLUE, 4 YELLOW, 5 WHITE.
+// CP3 Black Box: The Diwali Lights Box (medium, 2026-11-26). Value = "<socket 1>|<socket 2>|<socket 3>|<sockets 4,5 sorted>".
+// Wiring: 1 YELLOW (main wire), 2 BLUE (top branch), 3 RED (bottom branch), 4/5 GREEN + WHITE (parallel after RED).
 export const ANSWERS: Record<string, AnswerRule> = {
-  wiring: "RED,WHITE|GREEN|BLUE,YELLOW",
+  wiring: "YELLOW|BLUE|RED|GREEN,WHITE",
 };
 
 export const HINTS = [
-  "Unscrew one bulb at a time and note which OTHER bulbs go dark. Five clicks tell you almost everything.",
-  "If removing a bulb kills EVERYTHING, it's on the main wire (sockets 1 and 5). If two bulbs always go dark together, they're in the same branch, one after the other (sockets 3 and 4).",
-  "RED and WHITE are the main-wire bulbs.",
+  "Unscrew one bulb at a time and note which OTHER bulbs go dark, and which get brighter or dimmer.",
+  "A bulb that kills EVERYTHING sits on the main wire (socket 1). A bulb that kills exactly two others is socket 3: the two it kills are in sockets 4 and 5.",
+  "YELLOW is socket 1 and RED is socket 3.",
 ] as const;

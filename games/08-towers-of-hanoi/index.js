@@ -76,7 +76,7 @@ export function mount(root, ctx) {
     <div class="bb-stats">
       <div class="bb-stat">
         <div class="bb-stat__val" data-stat="moves">${moves}</div>
-        <div class="bb-stat__lbl">Moves (Best: ${CONTENT.optimalMoves})</div>
+        <div class="bb-stat__lbl">Moves</div>
       </div>
       <div class="bb-stat">
         <div class="bb-stat__val" data-stat="migrated">0 / ${TOTAL_DISKS}</div>

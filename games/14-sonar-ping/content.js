@@ -15,7 +15,7 @@ export const CONTENT = {
     { icon: '🧭', html: '<strong>Move:</strong> Use <strong>Arrow Keys</strong>, <strong>WASD</strong>, or the on-screen D-Pad to move the glowing teal node.' },
     { icon: '📡', html: '<strong>Sonar Ping:</strong> Press <strong>Spacebar</strong> or click <strong>PING</strong> to illuminate walls &amp; Exit within 4 cells for <strong>1.5s</strong>.' },
     { icon: '🧱', html: '<strong>Collision:</strong> Hitting a hidden wall bounces you back with a red alert flash.' },
-    { icon: '🏆', html: '<strong>Efficiency:</strong> Reach the hidden green Exit using as few Pings as possible.' },
+    { icon: '🏆', html: '<strong>Goal:</strong> Reach the hidden green Exit.' },
   ],
   start: { x: 1, y: 1 },
   pingRadius: 3.8,

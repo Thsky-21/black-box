@@ -3,7 +3,7 @@
 export const CONTENT = {
   subtitle: 'Every circuit behaviour is hiding inside a gadget you use daily. Pair each purple behaviour with the one real-world system that runs on it.',
   previewMs: 4000,
-  cooldownMs: 15000,
+  cooldownMs: 7000,
   maxWrongStreak: 3,
   cards: [
     { id: 'k7',  side: 'circuit', text: 'A countdown runs. At zero the LED goes OFF and a buzzer beeps 3 times.' },

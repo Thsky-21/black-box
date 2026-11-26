@@ -7,16 +7,17 @@ These are the rules for building the **games** of the BlackBox puzzle event site
 ## 1. Project & roles
 
 - **Project:** a timed puzzle event website for a tech fest, modelled on https://blackbox-round2.vercel.app/. Each team has its own timer running through the whole game. After a game is solved, a volunteer hands the team a physical puzzle piece before the next game starts.
-- **Structure: checkpoints 1–2 = 7 mini games + 1 Black Box game each; checkpoint 3 = 6 mini games + 1 Black Box game; checkpoint 4 (finale) = 2 Black Box games. 25 games in total** (20 mini games, 5 Black Box games; **max points = 1500**). On screen it is always called a **"checkpoint"**, never a "round".
+- **Structure: checkpoints 1–2 = 5 mini games + 1 Black Box game each; checkpoint 3 = 4 mini + 1 Black Box; checkpoint 4 = 6 mini + 1 Black Box; checkpoint 5 (finale) = 1 Black Box game. 25 games in total** (20 mini games, 5 Black Box games; **max points = 1500**). On screen it is always called a **"checkpoint"**, never a "round".
   - **Mini game:** a self-contained puzzle worth **50 points**.
   - **Black Box game:** the last game of each checkpoint, a **logic puzzle from electronics**, worth **100 points**. It offers **3 hints**, bought in order, costing **15, 25 and 35 points** (75 for all three; see `ctx.buyHint` and `ctx.hintCosts` in §4).
 
 | Checkpoint | Mini games (50 pts) | Black Box games (100 pts) |
 |---|---|---|
-| 1 (8 games) | `01-server-routing`, `02-data-escape`, `03-laser-bounce`, `04-micro-picross`, `05-frequency-sync`, `11-anomaly-detection`, `12-memory-matrix` | `bb-sealed-gates` |
-| 2 (8 games) | `mini-circuit-match`, `mini-led-echo`, `mini-morse-riddles`, `mini-logic-gates`, `06-codebreaker`, `08-towers-of-hanoi`, `09-hex-core-bypass` | `bb-heartbeat` |
-| 3 (7 games) | `mini-dead-terminal`, `10-crypto-waveform`, `07-constraint-password`, `14-sonar-ping`, `13-gravity-node`, `15-cipher-wheels` | `bb-silent-led` |
-| 4 (2 games) | none | `bb-diwali-lights`, `bb-final-transmission` |
+| 1 (6 games) | `01-server-routing`, `02-data-escape`, `03-laser-bounce`, `04-micro-picross`, `05-frequency-sync` | `bb-sealed-gates` |
+| 2 (6 games) | `mini-circuit-match`, `mini-led-echo`, `mini-morse-riddles`, `mini-logic-gates`, `06-codebreaker` | `bb-heartbeat` |
+| 3 (5 games) | `11-anomaly-detection`, `12-memory-matrix`, `08-towers-of-hanoi`, `09-hex-core-bypass` | `bb-diwali-lights` |
+| 4 (7 games) | `mini-dead-terminal`, `10-crypto-waveform`, `07-constraint-password`, `14-sonar-ping`, `13-gravity-node`, `15-cipher-wheels` | `bb-silent-led` |
+| 5 (1 game) | none | `bb-final-transmission` |
 - **Aayush (you, using Antigravity):** designs and builds **all the games**, inside `games/` only.
 - **Akash (using Claude Code):** builds the overall framework (lobby, timer, header, progress, page flow, volunteer overlay, saving progress, anti-cheat, answer checking, deployment) and integrates the games.
 

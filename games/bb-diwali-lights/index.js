@@ -21,17 +21,20 @@ const BULB_SVG = `<svg class="dl-bulb__svg" viewBox="0 0 60 84" aria-hidden="tru
 </svg>`;
 
 // Wiring drawing (answer panel). Socket centres, index 0 = socket 1.
+// Main wire: socket 1 → split A → { socket 2 | socket 3 → split C → { socket 4 | socket 5 } → D } → B → battery.
 const SOCKETS = [
-  { x: 80, y: 70 }, { x: 220, y: 70 }, { x: 185, y: 150 }, { x: 255, y: 150 }, { x: 362, y: 70 },
+  { x: 75, y: 70 }, { x: 255, y: 70 }, { x: 180, y: 150 }, { x: 295, y: 150 }, { x: 295, y: 222 },
 ];
 const WIRES = `
   <path d="M24 70 H416"/>
-  <path d="M130 70 V150 H310 V70"/>
-  <path d="M24 70 V214 H100"/><path d="M120 214 H416 V70"/>
-  <circle class="dl-dot" cx="130" cy="70" r="4"/><circle class="dl-dot" cx="310" cy="70" r="4"/>
-  <line class="dl-cell" x1="100" y1="198" x2="100" y2="230"/><line class="dl-cell dl-cell--short" x1="120" y1="205" x2="120" y2="223"/>
-  <text class="dl-term" x="86" y="200">+</text><text class="dl-term" x="134" y="200">−</text>
-  <text class="dl-batt" x="110" y="246">BATTERY</text>`;
+  <path d="M130 70 V150 H370 V70"/>
+  <path d="M235 150 V222 H350 V150"/>
+  <path d="M24 70 V274 H100"/><path d="M120 274 H416 V70"/>
+  <circle class="dl-dot" cx="130" cy="70" r="4"/><circle class="dl-dot" cx="370" cy="70" r="4"/>
+  <circle class="dl-dot" cx="235" cy="150" r="4"/><circle class="dl-dot" cx="350" cy="150" r="4"/>
+  <line class="dl-cell" x1="100" y1="258" x2="100" y2="290"/><line class="dl-cell dl-cell--short" x1="120" y1="265" x2="120" y2="283"/>
+  <text class="dl-term" x="86" y="260">+</text><text class="dl-term" x="134" y="260">−</text>
+  <text class="dl-batt" x="110" y="306">BATTERY</text>`;
 
 const LID_TRACES = `<svg class="lid-traces" viewBox="0 0 200 160" preserveAspectRatio="none" aria-hidden="true">
   <path d="M0 30 H50 L70 50 H120 L135 35 H200"/><path d="M0 130 H40 L60 110 H110 L130 130 H200"/>
@@ -97,7 +100,7 @@ export function mount(root, ctx) {
       <div class="dl-answer">
         <div class="bb-label dl-panel-label dl-panel-label--teal">The wiring drawing</div>
         <div class="dl-diagram-wrap">
-          <svg class="dl-diagram" viewBox="0 0 440 252" role="group" aria-label="Wiring drawing with 5 sockets">
+          <svg class="dl-diagram" viewBox="0 0 440 312" role="group" aria-label="Wiring drawing with 5 sockets">
             <g class="dl-wires">${WIRES}</g>
             ${SOCKETS.map((s, i) => `
               <g class="dl-sock" data-s="${i}" tabindex="0" role="button" aria-label="Socket ${i + 1}">

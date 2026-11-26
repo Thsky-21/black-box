@@ -72,7 +72,7 @@ export function mount(root, ctx) {
       <div class="bb-rule"><span>🎯</span><span>Each purple <strong>⚡ CIRCUIT</strong> card describes a behaviour. Exactly <strong>one</strong> teal <strong>🌐 SYSTEM</strong> card is the real device built on it.</span></div>
       <div class="bb-rule"><span>👀</span><span>You get <strong>one look</strong> at the face-up board, then it shuffles <strong>once</strong>. Face-down cards keep their colour, so you always know which side a card is on.</span></div>
       <div class="bb-rule"><span>🃏</span><span>Flip <strong>one purple and one teal</strong> card per turn. Two of the same colour don't count.</span></div>
-      <div class="bb-rule"><span>🚨</span><span><strong>3 wrong pairs in a row</strong> = 15 s cooldown. The board doesn't like guessers.</span></div>
+      <div class="bb-rule"><span>🚨</span><span><strong>3 wrong pairs in a row</strong> = 7 s cooldown. The board doesn't like guessers.</span></div>
       <div class="bb-rule"><span>✅</span><span>Match all <strong>9 pairs</strong>. Read every word: some cards look like twins.</span></div>
     </div>
     <div class="bb-stats">
@@ -344,7 +344,7 @@ export function mount(root, ctx) {
     [a, b].forEach((x) => replay(els[x], 'is-wrong'));
     replay(flash, 'is-flash');
     setFeedback('error', trip
-      ? '🚨 Three wrong in a row. 15 s cooldown: use it to think.'
+      ? '🚨 Three wrong in a row. 7 s cooldown: use it to think.'
       : `❌ Not a pair. Wrong streak ${state.streak}/${CONTENT.maxWrongStreak}.`);
     await wait(1100);   // both cards stay face-up long enough to read
     flip(a, false); flip(b, false);

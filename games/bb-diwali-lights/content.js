@@ -14,20 +14,21 @@ export const CONTENT = {
   // Glow level of every bulb (0 off, 1 dim, 2 medium, 3 bright), keyed by the
   // bulb that is unscrewed ('' = none). Real relative powers for identical bulbs.
   glow: {
-    '':     { RED: 3, WHITE: 3, GREEN: 2, BLUE: 1, YELLOW: 1 },
-    RED:    { RED: 0, WHITE: 0, GREEN: 0, BLUE: 0, YELLOW: 0 },
-    WHITE:  { RED: 0, WHITE: 0, GREEN: 0, BLUE: 0, YELLOW: 0 },
-    GREEN:  { RED: 2, WHITE: 2, GREEN: 0, BLUE: 2, YELLOW: 2 },
-    BLUE:   { RED: 3, WHITE: 3, GREEN: 3, BLUE: 0, YELLOW: 0 },
-    YELLOW: { RED: 3, WHITE: 3, GREEN: 3, BLUE: 0, YELLOW: 0 },
+    '':     { YELLOW: 3, BLUE: 2, RED: 1, GREEN: 1, WHITE: 1 },
+    YELLOW: { YELLOW: 0, BLUE: 0, RED: 0, GREEN: 0, WHITE: 0 },
+    BLUE:   { YELLOW: 2, BLUE: 0, RED: 2, GREEN: 1, WHITE: 1 },
+    RED:    { YELLOW: 2, BLUE: 2, RED: 0, GREEN: 0, WHITE: 0 },
+    GREEN:  { YELLOW: 3, BLUE: 2, RED: 1, GREEN: 0, WHITE: 1 },
+    WHITE:  { YELLOW: 3, BLUE: 2, RED: 1, GREEN: 1, WHITE: 0 },
   },
 };
 
 /**
  * Canonical answer string from the 5 sockets (index 0 = socket 1).
- * Sockets 1 and 5 (main wire) are sorted, socket 2 alone, sockets 3 and 4 (same branch) sorted.
+ * Socket 1 (main wire), socket 2 (top branch), socket 3 (bottom branch, before the split),
+ * then sockets 4 and 5 (the two parallel sub-branches, interchangeable, so sorted).
  */
 export function wiringValue(place) {
   const pair = (a, b) => [a, b].sort().join(',');
-  return `${pair(place[0], place[4])}|${place[1]}|${pair(place[2], place[3])}`;
+  return `${place[0]}|${place[1]}|${place[2]}|${pair(place[3], place[4])}`;
 }

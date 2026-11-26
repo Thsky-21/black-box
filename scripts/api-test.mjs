@@ -13,15 +13,13 @@ const check = (label, cond, info) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// One accepted [key, value] for each real game in checkpoint 1, slots 0-6 (see server/answers/).
+// One accepted [key, value] for each real game in checkpoint 1, slots 0-4 (see server/answers/).
 const SOL = {
   0: ["grid_state", "01212-03013-11302-02220-13030"],
-  1: ["escape_state", "P0:5,2|B1:1,0|B2:0,0|B3:0,3|B4:3,0|B5:5,3|B6:1,4|B7:0,5|B8:4,0|B9:4,1"],
+  1: ["escape_state", "P0:5,2|B1:0,0|B2:0,1|B3:0,4|B4:3,3|B5:5,3|B6:1,4|B7:2,5|B8:2,0|B9:4,0"],
   2: ["mirror_config", "0,5:3|2,1:2|2,3:3|5,1:1|5,5:0"],
   3: ["picross_state", "1111010011111111000111111"],
   4: ["frequency_status", "locked_3"],
-  5: ["anomaly_status", "anomaly_cleared"],
-  6: ["matrix_status", "matrix_decrypted"],
 };
 
 function client() {
@@ -97,40 +95,40 @@ check("continue after volunteer", r.status === 200 && r.data.phase === "playing"
 r = await A.call("POST", "/api/continue", { slot: 0 });
 check("continue is idempotent", r.status === 200 && r.data.acked === 1, r.data);
 
-for (const s of [1, 2, 3, 4, 5, 6]) {
+for (const s of [1, 2, 3, 4]) {
   await A.call("POST", "/api/answer", { slot: s, key: SOL[s][0], value: SOL[s][1] });
   await A.call("POST", "/api/continue", { slot: s });
 }
 r = await A.call("GET", "/api/state");
-check("after 7 minis: score 350, current is Black Box", r.data.score === 350 && r.data.current.kind === "blackbox" && r.data.current.checkpoint === 1 && r.data.current.game === 8, r.data);
+check("after 5 minis: score 250, current is Black Box", r.data.score === 250 && r.data.current.kind === "blackbox" && r.data.current.checkpoint === 1 && r.data.current.game === 6, r.data);
 
-r = await A.call("POST", "/api/hint", { slot: 6 });
+r = await A.call("POST", "/api/hint", { slot: 4 });
 check("hint for wrong slot refused", r.status === 409, r);
 const costs = [];
 for (let i = 0; i < 3; i++) {
-  r = await A.call("POST", "/api/hint", { slot: 7 });
+  r = await A.call("POST", "/api/hint", { slot: 5 });
   costs.push(r.data.cost);
   check(`hint ${i + 1} bought`, r.data.ok === true && r.data.index === i + 1 && typeof r.data.hint === "string", r.data);
 }
 check("hint costs are 15/25/35", JSON.stringify(costs) === "[15,25,35]", costs);
-r = await A.call("POST", "/api/hint", { slot: 7 });
+r = await A.call("POST", "/api/hint", { slot: 5 });
 check("4th hint → no-hints-left", r.data.ok === false && r.data.reason === "no-hints-left", r.data);
 r = await A.call("GET", "/api/state");
-check("score 275 after hints, hints restored in state", r.data.score === 275 && r.data.hints.length === 3, r.data);
-r = await A.call("POST", "/api/answer", { slot: 7, key: "gates", value: " nor,xor,notb,nand " });
+check("score 175 after hints, hints restored in state", r.data.score === 175 && r.data.hints.length === 3, r.data);
+r = await A.call("POST", "/api/answer", { slot: 5, key: "gates", value: " nor,xor,notb,nand " });
 check("Black Box solved (+100)", r.data.completed === true, r.data);
 r = await A.call("GET", "/api/state");
-check("score 375", r.data.score === 375, r.data.score);
-await A.call("POST", "/api/continue", { slot: 7 });
+check("score 275", r.data.score === 275, r.data.score);
+await A.call("POST", "/api/continue", { slot: 5 });
 
 // parallel double-submit must only score once
-// slot 5 = mini-circuit-match: 9 card pairs; the last one is sent 3� in parallel
+// slot 6 = mini-circuit-match: 9 card pairs; the last one is sent 3� in parallel
 const PAIRS5 = [["k7", "k18"], ["k14", "k15"], ["k6", "k8"], ["k1", "k10"], ["k16", "k12"], ["k3", "k13"], ["k17", "k2"], ["k11", "k9"], ["k5", "k4"]];
-await A.call("POST", "/api/answer", { slot: 8, key: "pair", value: ["k7", "k2"] });
-for (const p of PAIRS5.slice(0, -1)) await A.call("POST", "/api/answer", { slot: 8, key: "pair", value: p });
-const both = await Promise.all([1, 2, 3].map(() => A.call("POST", "/api/answer", { slot: 8, key: "pair", value: PAIRS5.at(-1) })));
+await A.call("POST", "/api/answer", { slot: 6, key: "pair", value: ["k7", "k2"] });
+for (const p of PAIRS5.slice(0, -1)) await A.call("POST", "/api/answer", { slot: 6, key: "pair", value: p });
+const both = await Promise.all([1, 2, 3].map(() => A.call("POST", "/api/answer", { slot: 6, key: "pair", value: PAIRS5.at(-1) })));
 r = await A.call("GET", "/api/state");
-check("parallel correct submits score once (425)", r.data.score === 425, { score: r.data.score, both: both.map((b) => b.data) });
+check("parallel correct submits score once (325)", r.data.score === 325, { score: r.data.score, both: both.map((b) => b.data) });
 
 // brute-force cooldown on B
 await B.call("POST", "/api/start");
@@ -186,7 +184,7 @@ check("rejoin code issued", /^\d{6}$/.test(code), r.data);
 r = await A2.call("POST", "/api/team/rejoin", { name: nameA, code: "000000" === code ? "111111" : "000000" });
 check("wrong rejoin code refused", r.status === 403, r);
 r = await A2.call("POST", "/api/team/rejoin", { name: nameA.toLowerCase(), code });
-check("rejoin on new device keeps progress", r.status === 200 && r.data.score === 425, r.data);
+check("rejoin on new device keeps progress", r.status === 200 && r.data.score === 325, r.data);
 r = await A.call("GET", "/api/state");
 check("old device is logged out", r.status === 401, r);
 r = await A2.call("POST", "/api/team/rejoin", { name: nameA, code });

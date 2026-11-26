@@ -1,6 +1,6 @@
 // Moved to server/answers/bb-diwali-lights.ts at integration. Never import from index.js/content.js.
 export const HINTS = [
-  'Unscrew one bulb at a time and note which OTHER bulbs go dark. Five clicks tell you almost everything.',
-  "If removing a bulb kills EVERYTHING, it's on the main wire (sockets 1 and 5). If two bulbs always go dark together, they're in the same branch, one after the other (sockets 3 and 4).",
-  'RED and WHITE are the main-wire bulbs.',
+  "Unscrew one bulb at a time and note which OTHER bulbs go dark, and which get brighter or dimmer.",
+  "A bulb that kills EVERYTHING sits on the main wire (socket 1). A bulb that kills exactly two others is socket 3: the two it kills are in sockets 4 and 5.",
+  "YELLOW is socket 1 and RED is socket 3.",
 ];

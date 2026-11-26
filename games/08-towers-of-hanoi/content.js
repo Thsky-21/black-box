@@ -8,7 +8,7 @@
 export const CONTENT = {
   subtitle:
     'Migrate the 5 tiered data volumes from Rack A to Rack C. Transfer one top block at a time without ever stacking a larger volume atop a smaller one.',
-  badgeText: '🗼 DATA MIGRATION — OPTIMAL TRANSFER: 31 MOVES',
+  badgeText: '🗼 DATA MIGRATION — MOVE ALL 5 BLOCKS TO RACK C',
   rules: [
     { icon: '🎯', html: '<strong>Objective:</strong> Relocate the entire 5-block stack onto <strong>RACK C (DEST)</strong> in the exact same order.' },
     { icon: '🖱️', html: '<strong>Controls:</strong> Click a rack to lift its top block, then click a destination rack to drop it.' },

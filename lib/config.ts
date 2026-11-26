@@ -8,8 +8,8 @@ export const EVENT = {
   motto: "You can't see inside, but you MUST figure it out",
 } as const;
 
-/** Checkpoints 1–2: 7 mini games + 1 Black Box game; checkpoint 3: 6 mini games + 1 Black Box game; checkpoint 4: 2 Black Box games (see lib/registry.ts, which checks these). */
-export const CHECKPOINTS = 4;
+/** Checkpoints 1–2: 5 mini + 1 Black Box; checkpoint 3: 4 mini + 1 Black Box; checkpoint 4: 6 mini + 1 Black Box; checkpoint 5: 1 Black Box (see lib/registry.ts, which checks these). */
+export const CHECKPOINTS = 5;
 export const TOTAL_SLOTS = 25;
 
 export const TIMER_MS = 45 * 60 * 1000;
