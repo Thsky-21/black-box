@@ -40,6 +40,7 @@ export function mount(root, ctx) {
       : CONTENT.anomalyIndex;
 
   let falseClicks = typeof saved.falseClicks === 'number' ? saved.falseClicks : 0;
+  let wrongStreak = typeof saved.wrongStreak === 'number' ? Math.min(saved.wrongStreak, CONTENT.maxWrongStreak - 1) : 0;
   let solved = Boolean(saved.solved);
   let lockedOut = false;
   let lockoutSec = 0;
@@ -151,7 +152,7 @@ export function mount(root, ctx) {
 
   function saveProgress() {
     if (ctx.progress && typeof ctx.progress.set === 'function') {
-      ctx.progress.set({ anomalyIndex, falseClicks, solved });
+      ctx.progress.set({ anomalyIndex, falseClicks, wrongStreak, solved });
     }
   }
 
@@ -216,8 +217,23 @@ export function mount(root, ctx) {
 
     if (idx !== anomalyIndex) {
       falseClicks += 1;
+      wrongStreak += 1;
+      if (wrongStreak >= CONTENT.maxWrongStreak) {
+        wrongStreak = 0;
+        saveProgress();
+        startPenaltyLockout(idx);
+        return;
+      }
       saveProgress();
-      startPenaltyLockout(idx);
+      // Strike only: flash the wrong node red, no lock yet.
+      const btn = nodeBtns[idx];
+      if (btn) {
+        btn.classList.add('is-wrong-pick');
+        scheduleTimeout(() => btn.classList.remove('is-wrong-pick'), 700);
+      }
+      triggerErrorFlash();
+      setFeedback('error', `Healthy node clicked! Strike ${wrongStreak}/${CONTENT.maxWrongStreak}: ${CONTENT.maxWrongStreak - wrongStreak === 1 ? 'one more' : (CONTENT.maxWrongStreak - wrongStreak) + ' more'} and the matrix locks for ${Math.ceil(CONTENT.penaltyMs / 1000)} s.`);
+      renderUI();
       return;
     }
 
