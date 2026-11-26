@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, formatClock, HttpError } from "@/lib/client/api";
 import { EVENT } from "@/lib/config";
 import { QUIZ } from "@/lib/quiz-config";
-import { useNow } from "@/components/play/hooks";
+import { enterFullscreen, useFullscreenSupported, useIsFullscreen, useNow } from "@/components/play/hooks";
 
 type PaperQs = { id: string; text: string; options: { i: number; text: string }[] }[];
 
@@ -22,6 +22,9 @@ type QState = {
   answered?: number;
   submittedAt?: number;
   auto?: boolean;
+  away?: number;
+  maxViolations?: number;
+  eliminated?: boolean;
 };
 
 const ERRORS: Record<string, string> = {
@@ -172,6 +175,7 @@ function Ready({ st, onStart }: { st: QState; onStart: (s: QState) => void }) {
   const start = async () => {
     setBusy(true);
     setErr("");
+    await enterFullscreen(); // needs this click's user gesture, so it comes first
     try {
       onStart(await api<QState>("/api/quiz/start", {}));
     } catch (e) {
@@ -200,11 +204,12 @@ function Ready({ st, onStart }: { st: QState; onStart: (s: QState) => void }) {
         <li><span>Answers save as you pick them. You can change any answer until you submit.</span></li>
         <li><span>When time runs out, whatever you&apos;ve picked is submitted automatically.</span></li>
         <li><span>Ties go to the team that finished faster.</span></li>
+        <li><span><b>Stay in fullscreen and on this tab.</b> Leaving fullscreen or switching tabs/windows earns a warning. After {QUIZ.maxViolations - 1} warnings, the next time your team is <b>eliminated</b>.</span></li>
       </ol>
 
       {err && <p className="qz-error" role="alert">{err}</p>}
       <button className="qz-btn qz-btn--wide" onClick={start} disabled={busy}>
-        {busy ? "Starting…" : "Start the clock"}
+        {busy ? "Starting…" : "Enter fullscreen & start the clock"}
       </button>
     </main>
   );
@@ -218,8 +223,12 @@ function Paper({ st, offset, onDone, onSync }: { st: QState; offset: number; onD
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [away, setAway] = useState(0);
+  const [away, setAway] = useState(st.away ?? 0);
+  const [warnOpen, setWarnOpen] = useState(false);
   const submitting = useRef(false);
+  const isFs = useIsFullscreen();
+  const fsSupported = useFullscreenSupported();
+  const maxV = st.maxViolations ?? QUIZ.maxViolations;
 
   const now = useNow(250);
   const left = now ? st.deadline! - (now + offset) : QUIZ.durationMin * 60_000;
@@ -253,15 +262,36 @@ function Paper({ st, offset, onDone, onSync }: { st: QState; offset: number; onD
       });
   }, [timeUp, onDone, onSync]);
 
-  // Gentle tab-switch notice (counted for the organisers, never penalised).
+  // Anti-cheat: leaving fullscreen or switching tab/window is a violation (the server
+  // counts one per burst). Warnings until the last one, which eliminates the team.
   useEffect(() => {
-    const onVis = () => {
-      if (document.visibilityState !== "hidden") return;
-      api<{ away: number }>("/api/quiz/away", {}).then((r) => setAway(r.away)).catch(() => {});
+    let alive = true;
+    const report = async () => {
+      try {
+        const r = await api<{ away: number; eliminated: boolean; counted: boolean }>("/api/quiz/away", {});
+        if (!alive) return;
+        if (r.eliminated) return void onSync();
+        if (r.counted) {
+          setAway(r.away);
+          setWarnOpen(true);
+        }
+      } catch {
+        /* offline: nothing to count */
+      }
     };
+    const onFs = () => { if (!document.fullscreenElement) void report(); };
+    const onVis = () => { if (document.visibilityState === "hidden") void report(); };
+    const onBlur = () => void report();
+    document.addEventListener("fullscreenchange", onFs);
     document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
-  }, []);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      alive = false;
+      document.removeEventListener("fullscreenchange", onFs);
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [onSync]);
 
   const choose = async (qid: string, o: number) => {
     const prev = picked[qid];
@@ -312,7 +342,7 @@ function Paper({ st, offset, onDone, onSync }: { st: QState; offset: number; onD
         </nav>
 
         {away > 0 && (
-          <p className="qz-note">You left this tab {away === 1 ? "once" : `${away} times`}. That&apos;s fine, just a heads-up: organisers can see the count.</p>
+          <p className="qz-note qz-note--warn">Warnings: {away} of {maxV - 1}. One more after the last warning and your team is eliminated.</p>
         )}
 
         <ol className="qz-questions">
@@ -366,12 +396,61 @@ function Paper({ st, offset, onDone, onSync }: { st: QState; offset: number; onD
           </div>
         </section>
       </main>
+      {((fsSupported && !isFs) || warnOpen) && (
+        <div className="qz-overlay" role="alertdialog" aria-modal="true">
+          <div className="qz-overlay-card">
+            {warnOpen ? (
+              <>
+                <div className="qz-eyebrow qz-warn">Warning {away} of {maxV - 1}</div>
+                <h2 className="qz-display qz-display--sm">Stay in fullscreen, on this tab.</h2>
+                <p className="qz-muted">
+                  You left fullscreen or switched to another tab or window.{" "}
+                  {away >= maxV - 1
+                    ? "That was your last warning: the next time, your team is eliminated."
+                    : `${maxV - 1 - away} warning${maxV - 1 - away === 1 ? "" : "s"} left. After that, your team is eliminated.`}
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="qz-eyebrow">Paused</div>
+                <h2 className="qz-display qz-display--sm">Back to fullscreen</h2>
+                <p className="qz-muted">The paper stays hidden outside fullscreen. The clock keeps running.</p>
+              </>
+            )}
+            <button
+              className="qz-btn qz-btn--wide"
+              onClick={async () => {
+                if (fsSupported) await enterFullscreen();
+                setWarnOpen(false);
+              }}
+            >
+              {fsSupported && !isFs ? "Return to fullscreen" : "Continue"}
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }
 
 // ── after ─────────────────────────────────────────────────────────────────────
 function Done({ st }: { st: QState }) {
+  useEffect(() => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }, []);
+  if (st.eliminated)
+    return (
+      <main className="qz-narrow qz-done">
+        <div className="qz-eyebrow qz-warn">Eliminated</div>
+        <h1 className="qz-display">
+          Paper <em>closed</em>.
+        </h1>
+        <p className="qz-lede">
+          {st.name}, your team left fullscreen or switched tabs too many times, so your paper was locked
+          {st.answered != null ? ` (${st.answered} of ${st.total} answered)` : ""}. Please speak to an organiser.
+        </p>
+      </main>
+    );
   return (
     <main className="qz-narrow qz-done">
       <div className="qz-eyebrow">{st.auto ? "Time's up" : "Submitted"}</div>

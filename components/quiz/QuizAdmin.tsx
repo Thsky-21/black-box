@@ -9,7 +9,7 @@ type Row = {
   name: string;
   members: string;
   pin: string;
-  status: "registered" | "writing" | "submitted" | "timeout";
+  status: "registered" | "writing" | "submitted" | "timeout" | "eliminated";
   answered: number;
   score: number | null;
   timeMs: number | null;
@@ -31,6 +31,7 @@ const STATUS: Record<Row["status"], string> = {
   writing: "Writing",
   submitted: "Submitted",
   timeout: "Time up",
+  eliminated: "Eliminated",
 };
 
 export default function QuizAdmin() {
@@ -124,7 +125,7 @@ export default function QuizAdmin() {
               <th className="r">Score</th>
               <th className="r">Answered</th>
               <th className="r">Time</th>
-              <th className="r" title="Times the team left the tab">Tab</th>
+              <th className="r" title="Fullscreen exits / tab switches (the 4th eliminates)">Warn</th>
               <th className="r" title="For signing in on another laptop">PIN</th>
             </tr>
           </thead>
@@ -144,7 +145,7 @@ export default function QuizAdmin() {
                   <td className="r qz-mono">
                     {t.timeMs != null ? formatClock(t.timeMs) : left != null ? <span className={left < 120_000 ? "qz-warn" : "qz-muted"}>{formatClock(left)} left</span> : "–"}
                   </td>
-                  <td className={`r qz-mono${t.away >= 5 ? " qz-warn" : ""}`}>{t.away || ""}</td>
+                  <td className={`r qz-mono${t.away >= 3 ? " qz-warn" : ""}`}>{t.away || ""}</td>
                   <td className="r qz-mono qz-muted">{t.pin}</td>
                 </tr>
               );

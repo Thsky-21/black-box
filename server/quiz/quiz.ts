@@ -12,7 +12,7 @@ const K = {
   names: "q:names", //                       HASH nameLower → teamId
   team: (id: string) => `q:team:${id}`, //   HASH team fields (see QTeam)
   ans: (id: string) => `q:ans:${id}`, //     HASH questionId → chosen option index (original order)
-  away: (id: string) => `q:away:${id}`, //   debounce: one tab-switch per burst
+  away: (id: string) => `q:away:${id}`, //   debounce: one violation (fullscreen exit / tab switch) per burst
   pinFail: (id: string) => `q:pinfail:${id}`,
 };
 
@@ -36,6 +36,7 @@ export type QTeam = {
   auto: boolean;
   score: number | null;
   away: number;
+  eliminated: boolean;
 };
 
 const num = (v: string | undefined) => (v == null || v === "" ? null : Number(v));
@@ -56,6 +57,7 @@ function parse(h: Record<string, string>): QTeam | null {
     auto: h.auto === "1",
     score: num(h.score),
     away: num(h.away) ?? 0,
+    eliminated: h.eliminated === "1",
   };
 }
 
@@ -178,11 +180,11 @@ export async function quizState(t: QTeam) {
     durationMin: QUIZ.durationMin,
   };
   if (phase === "ready") return base;
-  if (phase === "done") return { ...base, answered: t.answered, submittedAt: t.submittedAt, auto: t.auto };
+  if (phase === "done") return { ...base, answered: t.answered, submittedAt: t.submittedAt, auto: t.auto, eliminated: t.eliminated };
   const raw = await store().hgetall(K.ans(t.id));
   const answers: Record<string, number> = {};
   for (const [q, o] of Object.entries(raw)) answers[q] = Number(o);
-  return { ...base, startedAt: t.startedAt, deadline: deadlineOf(t), questions: paperFor(t), answers };
+  return { ...base, startedAt: t.startedAt, deadline: deadlineOf(t), questions: paperFor(t), answers, away: t.away, maxViolations: QUIZ.maxViolations };
 }
 
 export async function startQuiz(t: QTeam) {
@@ -236,12 +238,22 @@ export async function submitQuiz(t: QTeam) {
   return finalize(t, Date.now() > deadlineOf(t)!);
 }
 
-/** A tab switch while the paper is open: counted for the organisers, never penalised. */
+/**
+ * A violation while the paper is open: leaving fullscreen or switching tab/window
+ * (one burst of events counts once). Warnings up to maxViolations - 1; the
+ * maxViolations-th eliminates the team: its paper is locked and scored as it stands.
+ */
 export async function reportAway(t: QTeam) {
-  if (phaseOf(t) !== "playing") return { away: t.away };
+  if (phaseOf(t) !== "playing") return { away: t.away, eliminated: t.eliminated, counted: false };
   const fresh = await store().set(K.away(t.id), "1", { nx: true, px: AWAY_DEBOUNCE_MS });
-  const away = fresh ? await store().hincrby(K.team(t.id), "away", 1) : t.away;
-  return { away };
+  if (!fresh) return { away: t.away, eliminated: false, counted: false };
+  const away = await store().hincrby(K.team(t.id), "away", 1);
+  if (away >= QUIZ.maxViolations) {
+    await store().hset(K.team(t.id), { eliminated: "1" });
+    await finalize(t, false);
+    return { away, eliminated: true, counted: true };
+  }
+  return { away, eliminated: false, counted: true };
 }
 
 // ── admin ─────────────────────────────────────────────────────────────────────
@@ -262,7 +274,7 @@ export async function quizOverview() {
     name: t.name,
     members: t.members,
     pin: t.pin,
-    status: t.submittedAt != null ? (t.auto ? "timeout" : "submitted") : t.startedAt != null ? "writing" : "registered",
+    status: t.eliminated ? "eliminated" : t.submittedAt != null ? (t.auto ? "timeout" : "submitted") : t.startedAt != null ? "writing" : "registered",
     answered: t.answered,
     score: t.score,
     timeMs: timeTaken(t),
@@ -271,8 +283,8 @@ export async function quizOverview() {
     away: t.away,
     createdAt: t.createdAt,
   }));
-  // Finished papers first: score ↓, then quicker ↑. Then papers in progress, then teams not started.
-  const group = (s: string) => (s === "submitted" || s === "timeout" ? 0 : s === "writing" ? 1 : 2);
+  // Finished papers first: score ↓, then quicker ↑. Then papers in progress, then teams not started, then eliminated (unranked).
+  const group = (s: string) => (s === "submitted" || s === "timeout" ? 0 : s === "writing" ? 1 : s === "registered" ? 2 : 3);
   teams.sort(
     (a, b) =>
       group(a.status) - group(b.status) ||
@@ -294,7 +306,7 @@ export async function quizCsv() {
     return `"${(/^[=+\-@]/.test(x) ? "'" + x : x).replace(/"/g, '""')}"`;
   };
   const fmt = (ms: number | null) => (ms == null ? "" : `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}`);
-  const rows = [["rank", "team", "members", "status", "score", "answered", "time_taken", "tab_switches"]];
+  const rows = [["rank", "team", "members", "status", "score", "answered", "time_taken", "violations"]];
   for (const t of teams) rows.push([t.rank ?? "", t.name, t.members, t.status, t.score ?? "", t.answered, fmt(t.timeMs), t.away].map(String));
   return "﻿" + rows.map((r) => r.map(esc).join(",")).join("\r\n");
 }
