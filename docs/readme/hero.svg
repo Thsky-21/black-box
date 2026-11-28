@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" width="1000" height="480" role="img" aria-label="Black Box: an isometric glowing black box with a question mark">
+<defs>
+  <radialGradient id="gP" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7c5cfc" stop-opacity=".45"/><stop offset="1" stop-color="#7c5cfc" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gT" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#00d4aa" stop-opacity=".35"/><stop offset="1" stop-color="#00d4aa" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gPT" x1="0" x2="1"><stop offset="0" stop-color="#7c5cfc"/><stop offset="1" stop-color="#00d4aa"/></linearGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <pattern id="isoGrid" width="34.64" height="20" patternUnits="userSpaceOnUse">
+    <path d="M0 10 L17.32 0 L34.64 10 L17.32 20 Z" fill="none" stroke="#7c5cfc" stroke-opacity=".07" stroke-width="1"/>
+  </pattern>
+  <style>
+  .bob{animation:bob 4s ease-in-out infinite}
+  .bob2{animation:bob 5s ease-in-out infinite;animation-delay:-1.3s}
+  .bob3{animation:bob 4.6s ease-in-out infinite;animation-delay:-2.6s}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .pulse{animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+  .blink{animation:blink 1.4s steps(1) infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+  .dash{stroke-dasharray:6 10;animation:dash 1.6s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-32}}</style>
+</defs>
+<rect width="1000" height="480" rx="20" fill="#0a0a0f"/>
+<rect width="1000" height="480" rx="20" fill="url(#isoGrid)"/>
+<circle cx="250" cy="230" r="260" fill="url(#gP)" opacity=".6"/>
+<circle cx="860" cy="420" r="220" fill="url(#gT)" opacity=".5"/>
+<rect x="1" y="1" width="998" height="478" rx="20" fill="none" stroke="#7c5cfc" stroke-opacity=".3" stroke-width="2"/>
+<g fill="none" stroke="#7c5cfc" stroke-width="2" opacity=".35">
+    <path d="M520 60 H600 L630 90 H960" /><path d="M520 420 H640 L670 390 H960"/>
+    <path class="dash" d="M520 60 H600 L630 90 H960" stroke="#00d4aa"/>
+    <path class="dash" d="M520 420 H640 L670 390 H960" stroke="#00d4aa" style="animation-delay:-.8s"/>
+  </g>
+  <g fill="#a68dff" opacity=".6"><circle cx="520" cy="60" r="4"/><circle cx="960" cy="90" r="4"/><circle cx="520" cy="420" r="4"/><circle cx="960" cy="390" r="4"/></g>
+<g class="bob2">
+  <polygon points="70.8,121 95,135 95,163 70.8,149" fill="#4b33b8" stroke="#c4b3ff" stroke-opacity=".55" stroke-width="1"/>
+  <polygon points="95,135 119.2,121 119.2,149 95,163" fill="#2f1f7a" stroke="#c4b3ff" stroke-opacity=".55" stroke-width="1"/>
+  <polygon points="95,107 119.2,121 95,135 70.8,121" fill="#8f74ff" stroke="#c4b3ff" stroke-opacity=".8" stroke-width="1"/>
+</g>
+<g class="bob3">
+  <polygon points="399.2,98 420,110 420,134 399.2,122" fill="#009c7e" stroke="#9dffe9" stroke-opacity=".55" stroke-width="1"/>
+  <polygon points="420,110 440.8,98 440.8,122 420,134" fill="#00604e" stroke="#9dffe9" stroke-opacity=".55" stroke-width="1"/>
+  <polygon points="420,86 440.8,98 420,110 399.2,98" fill="#22f0c4" stroke="#9dffe9" stroke-opacity=".8" stroke-width="1"/>
+</g>
+<g class="bob">
+  <polygon points="422.7,370 440,380 440,400 422.7,390" fill="#4b33b8" stroke="#c4b3ff" stroke-opacity=".55" stroke-width="1"/>
+  <polygon points="440,380 457.3,370 457.3,390 440,400" fill="#2f1f7a" stroke="#c4b3ff" stroke-opacity=".55" stroke-width="1"/>
+  <polygon points="440,360 457.3,370 440,380 422.7,370" fill="#8f74ff" stroke="#c4b3ff" stroke-opacity=".8" stroke-width="1"/>
+</g>
+<g class="bob3">
+  <polygon points="54.4,381 70,390 70,408 54.4,399" fill="#009c7e" stroke="#9dffe9" stroke-opacity=".55" stroke-width="1"/>
+  <polygon points="70,390 85.6,381 85.6,399 70,408" fill="#00604e" stroke="#9dffe9" stroke-opacity=".55" stroke-width="1"/>
+  <polygon points="70,372 85.6,381 70,390 54.4,381" fill="#22f0c4" stroke="#9dffe9" stroke-opacity=".8" stroke-width="1"/>
+</g>
+<g class="bob">
+    <ellipse cx="250" cy="330" rx="150" ry="40" fill="url(#gP)"/>
+    <g >
+  <polygon points="125.3,106 250,178 250,322 125.3,250" fill="#101018" stroke="#a68dff" stroke-opacity=".55" stroke-width="1"/>
+  <polygon points="250,178 374.7,106 374.7,250 250,322" fill="#08080d" stroke="#a68dff" stroke-opacity=".55" stroke-width="1"/>
+  <polygon points="250,34 374.7,106 250,178 125.3,106" fill="#1b1b26" stroke="#a68dff" stroke-opacity=".8" stroke-width="1"/>
+</g>
+    <g transform="matrix(0.866,0.5,0,1,125.3,106)"><circle cx="24" cy="24" r="7" fill="#00ff88" filter="url(#soft)" class="blink" style="animation-delay:-0s"/><circle cx="56" cy="24" r="7" fill="#0d2a1d" /><circle cx="88" cy="24" r="7" fill="#00ff88" filter="url(#soft)" class="blink" style="animation-delay:-0.74s"/><circle cx="120" cy="24" r="7" fill="#00ff88" filter="url(#soft)" class="blink" style="animation-delay:-1.1099999999999999s"/><circle cx="24" cy="56" r="7" fill="#0d2a1d" /><circle cx="56" cy="56" r="7" fill="#00ff88" filter="url(#soft)" class="blink" style="animation-delay:-0.4500000000000002s"/><circle cx="88" cy="56" r="7" fill="#0d2a1d" /><circle cx="120" cy="56" r="7" fill="#00ff88" filter="url(#soft)" class="blink" style="animation-delay:-1.19s"/><circle cx="24" cy="88" r="7" fill="#00ff88" filter="url(#soft)" class="blink" style="animation-delay:-0.16000000000000014s"/><circle cx="56" cy="88" r="7" fill="#00ff88" filter="url(#soft)" class="blink" style="animation-delay:-0.5300000000000002s"/><circle cx="88" cy="88" r="7" fill="#0d2a1d" /><circle cx="120" cy="88" r="7" fill="#0d2a1d" /><circle cx="24" cy="120" r="7" fill="#0d2a1d" /><circle cx="56" cy="120" r="7" fill="#00ff88" filter="url(#soft)" class="blink" style="animation-delay:-0.6099999999999999s"/><circle cx="88" cy="120" r="7" fill="#00ff88" filter="url(#soft)" class="blink" style="animation-delay:-0.98s"/><circle cx="120" cy="120" r="7" fill="#0d2a1d" /></g>
+    <g transform="matrix(0.866,-0.5,0,1,250,178)"><text x="72" y="104" text-anchor="middle" font-family="'Space Grotesk','Segoe UI',Inter,Helvetica,Arial,sans-serif" font-weight="700" font-size="96" fill="#00d4aa" filter="url(#glow)" class="pulse">?</text></g>
+    <g transform="matrix(0.866,-0.5,0.866,0.5,125.3,106)"><rect x="32" y="32" width="80" height="80" rx="6" fill="#0b0b12" stroke="#a68dff" stroke-width="2"/><rect x="35" y="18" width="6" height="14" fill="#a68dff" opacity=".7"/><rect x="35" y="112" width="6" height="14" fill="#a68dff" opacity=".7"/><rect x="18" y="35" width="14" height="6" fill="#a68dff" opacity=".7"/><rect x="112" y="35" width="14" height="6" fill="#a68dff" opacity=".7"/><rect x="52" y="18" width="6" height="14" fill="#a68dff" opacity=".7"/><rect x="52" y="112" width="6" height="14" fill="#a68dff" opacity=".7"/><rect x="18" y="52" width="14" height="6" fill="#a68dff" opacity=".7"/><rect x="112" y="52" width="14" height="6" fill="#a68dff" opacity=".7"/><rect x="69" y="18" width="6" height="14" fill="#a68dff" opacity=".7"/><rect x="69" y="112" width="6" height="14" fill="#a68dff" opacity=".7"/><rect x="18" y="69" width="14" height="6" fill="#a68dff" opacity=".7"/><rect x="112" y="69" width="14" height="6" fill="#a68dff" opacity=".7"/><rect x="86" y="18" width="6" height="14" fill="#a68dff" opacity=".7"/><rect x="86" y="112" width="6" height="14" fill="#a68dff" opacity=".7"/><rect x="18" y="86" width="14" height="6" fill="#a68dff" opacity=".7"/><rect x="112" y="86" width="14" height="6" fill="#a68dff" opacity=".7"/><rect x="103" y="18" width="6" height="14" fill="#a68dff" opacity=".7"/><rect x="103" y="112" width="6" height="14" fill="#a68dff" opacity=".7"/><rect x="18" y="103" width="14" height="6" fill="#a68dff" opacity=".7"/><rect x="112" y="103" width="14" height="6" fill="#a68dff" opacity=".7"/>
+    <circle cx="44" cy="44" r="4" fill="#a68dff"/>
+    <rect x="52" y="52" width="40" height="40" rx="4" fill="none" stroke="#00d4aa" stroke-width="2" class="pulse"/></g>
+  </g>
+<text x="540" y="140" font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-weight="600" font-size="12" letter-spacing="3" fill="#a68dff">TECHFEST 2026 · DEPT. OF EIE</text>
+<text x="536" y="222" font-family="'Space Grotesk','Segoe UI',Inter,Helvetica,Arial,sans-serif" font-weight="700" font-size="84" fill="#e8e8f0">Black<tspan fill="#7c5cfc" filter="url(#soft)">Box</tspan></text>
+<text x="540" y="262" font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-size="17" letter-spacing="1" fill="#00d4aa">Decode • Innovate • Overcome</text>
+<text x="540" y="292" font-family="'Space Grotesk','Segoe UI',Inter,Helvetica,Arial,sans-serif" font-style="italic" font-size="15" fill="#6e6e8a">You can't see inside, but you MUST figure it out.</text>
+<g transform="translate(540,318)">
+      <rect width="96" height="58" rx="10" fill="#7c5cfc" fill-opacity=".1" stroke="#7c5cfc" stroke-opacity=".35"/>
+      <text x="48" y="28" text-anchor="middle" font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-weight="600" font-size="20" fill="#7c5cfc">25</text>
+      <text x="48" y="46" text-anchor="middle" font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-size="9" letter-spacing="1.5" fill="#6e6e8a">GAMES</text></g>
+<g transform="translate(646,318)">
+      <rect width="96" height="58" rx="10" fill="#00d4aa" fill-opacity=".1" stroke="#00d4aa" stroke-opacity=".35"/>
+      <text x="48" y="28" text-anchor="middle" font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-weight="600" font-size="20" fill="#00d4aa">5</text>
+      <text x="48" y="46" text-anchor="middle" font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-size="9" letter-spacing="1.5" fill="#6e6e8a">CHECKPOINTS</text></g>
+<g transform="translate(752,318)">
+      <rect width="96" height="58" rx="10" fill="#f5a623" fill-opacity=".1" stroke="#f5a623" stroke-opacity=".35"/>
+      <text x="48" y="28" text-anchor="middle" font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-weight="600" font-size="20" fill="#f5a623">45</text>
+      <text x="48" y="46" text-anchor="middle" font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-size="9" letter-spacing="1.5" fill="#6e6e8a">MINUTES</text></g>
+<g transform="translate(858,318)">
+      <rect width="96" height="58" rx="10" fill="#2ecc71" fill-opacity=".1" stroke="#2ecc71" stroke-opacity=".35"/>
+      <text x="48" y="28" text-anchor="middle" font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-weight="600" font-size="20" fill="#2ecc71">1500</text>
+      <text x="48" y="46" text-anchor="middle" font-family="'JetBrains Mono',Consolas,'Courier New',monospace" font-size="9" letter-spacing="1.5" fill="#6e6e8a">MAX POINTS</text></g>
+</svg>
